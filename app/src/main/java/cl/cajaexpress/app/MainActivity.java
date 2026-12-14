@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
 import android.print.PrintAttributes;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
                         Toast.makeText(MainActivity.this, "No se pudo iniciar la impresión.", Toast.LENGTH_LONG).show();
                         return;
                     }
-                    android.webkit.PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter("Boleta LIA SUPERMARKET");
+                    PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter("Boleta LIA SUPERMARKET");
                     PrintAttributes attributes = new PrintAttributes.Builder()
                         .setMediaSize(PrintAttributes.MediaSize.UNKNOWN_PORTRAIT)
                         .setResolution(new PrintAttributes.Resolution("lia", "LIA Printer", 203, 203))
