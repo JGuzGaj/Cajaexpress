@@ -338,6 +338,7 @@ let cameraFacing='environment';
 let cameraFrameId=null;
 let cameraBusy=false;
 let cameraTarget='sale';
+window.onNativeBarcodeScanned=function(code){if(cameraTarget==='product'){const field=document.getElementById('pCode');if(field)field.value=code;openManagement('products');document.getElementById('pCode').value=code;document.getElementById('pName').focus();}else{document.getElementById('barcode').value=code;scanProduct();}};
 async function startCameraScanner(target='sale'){
  cameraTarget=target;
  const modal=document.getElementById('cameraModal');
