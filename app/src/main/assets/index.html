@@ -95,6 +95,9 @@ td,th{border-bottom-color:#f4e5f1}
 .splash-ribbon{background:#ed168d}
 .splash-track span{background:#ffb8e7}
 @media(max-width:560px){.header-actions button{background:#fce8f5;color:#66106f}.header-actions button:active{background:#f8c8e9}}
+
+.float-right{float:right}.receipt-dialog{max-width:520px;max-height:90vh;overflow:auto}.receipt-preview{max-height:62vh;overflow:auto;background:#fff;border:1px solid #ead8e8;border-radius:9px;padding:6px;margin:12px 0}.fake-barcode{height:48px;width:100%;margin:10px auto 3px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 13px,#111 13px 14px,#fff 14px 18px);}.barcode-number{text-align:center;font:10px monospace;letter-spacing:2px}.receipt-preview .receipt{border:0;padding:8px;width:100%;color:#111}.receipt-preview table{min-width:0;width:100%}.receipt-preview th,.receipt-preview td{padding:5px 2px;font-size:11px}.receipt-preview th{color:#222;background:#fff}.receipt-preview .total{font-weight:900;font-size:15px}.receipt-preview .right{text-align:right}
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:56mm!important}.receipt{width:56mm!important}}
 </style>
 </head>
 <body><div id="splashScreen"><div class="splash-mark"><div class="splash-cart">🛒</div><div class="splash-lia">LIA</div><div class="splash-ribbon">SUPERMARKET</div></div><div class="splash-loading">Cargando LIA SUPERMARKET…<div class="splash-track"><span></span></div></div></div>
@@ -152,13 +155,13 @@ td,th{border-bottom-color:#f4e5f1}
    </div>
   </div>
  </section>
- <aside class="rightcol"><section class="panel"><div class="panel-head"><h2>📦 Catálogo de productos</h2><button class="small primary" onclick="openManagement('products')">Administrar</button></div><div class="pad"><input id="productSearch" placeholder="Buscar por nombre o código…" oninput="renderProducts()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin-bottom:10px"><div class="productlist" id="productList"></div></div></section><section class="panel"><div class="panel-head"><h2>⚙️ Administración</h2></div><div class="pad" style="display:grid;gap:9px"><button class="primary" onclick="openManagement('customers')">👥 Administrar clientes</button><button class="primary" onclick="openManagement('products')">📦 Administrar productos</button><button onclick="openManagement('logo')">🖼️ Configurar logo</button><button onclick="exportBackup()">⬇️ Exportar respaldo</button><label class="small" style="background:#e8eef8;border-radius:9px;padding:10px;text-align:center">⬆️ Importar respaldo JSON<input type="file" accept=".json,application/json" onchange="importBackup(this.files[0]);this.value=''" style="display:none"></label></div></section></aside>
+ <aside class="rightcol"><section class="panel"><div class="panel-head"><h2>📦 Catálogo de productos</h2><button class="small primary" onclick="openManagement('products')">Administrar</button></div><div class="pad"><input id="productSearch" placeholder="Buscar por nombre o código…" oninput="renderProducts()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin-bottom:10px"><div class="productlist" id="productList"></div></div></section><section class="panel"><div class="panel-head"><h2>⚙️ Administración</h2></div><div class="pad" style="display:grid;gap:9px"><button class="primary" onclick="openManagement('customers')">👥 Administrar clientes</button><button class="primary" onclick="openManagement('products')">📦 Administrar productos</button><button onclick="openManagement('logo')">🖼️ Configurar logo</button></div></section></aside>
 </main>
 <div id="managementScreen" class="management-screen" aria-hidden="true"><div class="management-header"><button class="dark" onclick="closeManagement()">← Volver a caja</button><h2 id="managementTitle">Administración</h2></div><div class="management-content">
 <section class="panel management-page" id="customersPage"><div class="panel-head"><h2>👥 Clientes</h2><span id="customerCount">0 registrados</span></div><div class="pad"><div class="formgrid"><div class="field full"><label>Nombre completo</label><input id="cName" placeholder="Nombre del cliente"></div><div class="field"><label>RUT</label><input id="cRut" placeholder="12.345.678-9"></div><div class="field"><label>Teléfono (opcional)</label><input id="cPhone" placeholder="+56 9…"></div></div><button class="primary" style="width:100%;margin-top:10px" onclick="addCustomer()">Guardar cliente</button><input id="customerSearch" placeholder="Buscar cliente por nombre o RUT…" oninput="renderCustomers()" style="width:100%;padding:9px;margin:10px 0"><div id="customerList" style="max-height:45vh;overflow:auto"></div></div></section>
 <section class="panel management-page" id="productsPage"><div class="panel-head"><h2>📦 Agregar producto</h2></div><div class="pad"><div class="formgrid"><div class="field full"><label>Nombre del producto</label><input id="pName" placeholder="Ej. Yogur natural"></div><div class="field"><label>Código de barras</label><div style="display:flex;gap:6px"><input id="pCode" placeholder="780…" style="min-width:0;flex:1"><button class="small dark" onclick="startCameraScanner('product')">📷</button></div></div><div class="field"><label>Precio (CLP)</label><input id="pPrice" type="number" min="1" placeholder="1290"></div><div class="field full"><label>Categoría</label><select id="pCategory"><option>Abarrotes</option><option>Lácteos</option><option>Panadería</option><option>Bebidas</option><option>Aseo</option><option>Otros</option></select></div></div><button class="primary" style="width:100%;margin-top:10px" onclick="addProduct()">Guardar producto</button><small id="addMsg" style="display:block;color:#16834a;margin-top:6px"></small><h3>Productos registrados</h3><div id="managedProductList" style="max-height:38vh;overflow:auto"></div></div></section>
 <section class="panel management-page" id="logoPage"><div class="panel-head"><h2>🖼️ Logo del negocio</h2></div><div class="pad"><p>Selecciona una imagen desde este teléfono. Se guardará en el almacenamiento local de Caja Express y estará disponible al volver a abrir la aplicación.</p><div id="logoPreviewBox" class="logo-preview">Vista previa del logo</div><label class="field">Seleccionar logo (PNG, JPG o WEBP)<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="saveLogoFromFile(this.files[0])"></label><button class="danger" style="width:100%;margin-top:12px" onclick="removeLogo()">Eliminar logo guardado</button><small id="logoMessage"></small></div></section>
-</div></div><div id="printArea"></div>
+</div></div><div id="printArea"></div><div class="modal" id="receiptModal"><div class="dialog receipt-dialog"><h2>🧾 Boleta de venta</h2><div id="receiptPreview" class="receipt-preview"></div><div class="pos-actions"><button class="primary" onclick="printCurrentReceipt()">🖨️ Imprimir boleta</button><button class="dark" onclick="closeModal('receiptModal')">Cerrar</button></div></div></div>
 <div class="modal" id="cameraModal"><div class="dialog" style="max-width:560px">
  <h2>📷 Escanear con cámara</h2>
  <p>Apunta la cámara trasera al código de barras y mantenlo dentro del recuadro.</p>
@@ -231,7 +234,7 @@ if(activeCustomer){
   sale.customer={name:customer.name,rut:customer.rut,pointsBefore:before,pointsEarned:earnedPoints,pointsRedeemed:pointsToRedeem,pointsDiscount:loyaltyDiscount,pointsBalance:customer.points};
  }
 }else sale.customer=null;
-sales.unshift(sale);try{localStorage.setItem('cajaExpressSales',JSON.stringify(sales));}catch(e){}cart=[];discount=0;loyaltyDiscount=0;pointsToRedeem=0;if(document.getElementById('redeemPoints'))document.getElementById('redeemPoints').value='';updateLoyaltyDisplay();renderCart();closeModal('posModal');updateStats();document.getElementById('saleNo').textContent='Venta #'+String(saleNumber).padStart(4,'0');document.getElementById('lastName').textContent='¡Venta completada!';document.getElementById('lastCode').textContent='Pago '+(pendingMethod==='debito'?'tarjeta':'efectivo')+' aprobado (simulación)';document.getElementById('lastPrice').textContent=money(pendingAmount);beep(1000,.12);setTimeout(()=>beep(1300,.15),150)}
+sales.unshift(sale);try{localStorage.setItem('cajaExpressSales',JSON.stringify(sales));}catch(e){}cart=[];discount=0;loyaltyDiscount=0;pointsToRedeem=0;if(document.getElementById('redeemPoints'))document.getElementById('redeemPoints').value='';updateLoyaltyDisplay();renderCart();closeModal('posModal');updateStats();document.getElementById('saleNo').textContent='Venta #'+String(saleNumber).padStart(4,'0');document.getElementById('lastName').textContent='¡Venta completada!';document.getElementById('lastCode').textContent='Pago '+(pendingMethod==='debito'?'tarjeta':'efectivo')+' aprobado (simulación)';document.getElementById('lastPrice').textContent=money(pendingAmount);beep(1000,.12);setTimeout(()=>beep(1300,.15),150);printReceipt(sale);}
 function updateStats(){
  const values={
   salesCount:sales.length,
@@ -254,11 +257,23 @@ function showHistory(){document.getElementById('historyList').innerHTML=sales.le
 function printReceipt(sale=sales[0]){
  if(!sale){alert('Primero debes completar un pago para emitir la boleta.');return;}
  const customer=sale.customer||null;
- const items=(sale.items||[]).map(p=>`<tr><td>${esc(p.name)}<br><small>${p.qty} x ${money(p.price)}</small></td><td class="right">${money(p.qty*p.price)}</td></tr>`).join('');
- const voucher=customer&&Number(customer.pointsRedeemed)>0?`<section class="receipt voucher"><h1>LIA SUPERMARKET</h1><div class="center"><b>COMPROBANTE DE CANJE DE PUNTOS</b></div><div class="rule"></div>Fecha: ${esc(sale.date)}<br>Venta: #${String(sale.no).padStart(4,'0')}<br>Cliente: ${esc(customer.name)}<br>RUT: ${esc(customer.rut)}<div class="rule"></div><b>Puntos canjeados: ${Number(customer.pointsRedeemed).toLocaleString('es-CL')}</b><br>Descuento obtenido: ${money(customer.pointsDiscount||0)}<br>Saldo anterior: ${Number(customer.pointsBefore||0).toLocaleString('es-CL')} puntos<br>Saldo posterior: ${Number(customer.pointsBalance||0).toLocaleString('es-CL')} puntos<div class="rule"></div><div class="center">Canje registrado correctamente.<br>Gracias por preferir Lía Supermarket.</div></section>`:'';
- const receipt=`<section class="receipt"><h1>LIA SUPERMARKET</h1><div class="center"><b>BOLETA DE VENTA</b><br>Venta #${String(sale.no).padStart(4,'0')}<br>${esc(sale.date)}</div><div class="rule"></div>${customer?`Cliente: ${esc(customer.name)}<br>RUT: ${esc(customer.rut)}<br>`:'Cliente: Consumidor final<br>'}<div class="rule"></div><table>${items}</table><div class="rule"></div>Subtotal: <span style="float:right">${money(sale.subtotal||sale.total)}</span><br>Descuento: <span style="float:right">${money(sale.manualDiscount||0)}</span><br>Descuento por puntos: <span style="float:right">${money(customer?.pointsDiscount||0)}</span><br><div class="total">TOTAL: <span style="float:right">${money(sale.total)}</span></div><div class="rule"></div>Forma de pago: <b>${sale.method==='debito'?'DÉBITO':'EFECTIVO'}</b><br>${customer?`Puntos acumulados en esta compra: ${Number(customer.pointsEarned||0).toLocaleString('es-CL')}<br>Saldo total de puntos: ${Number(customer.pointsBalance||0).toLocaleString('es-CL')}<br>${Number(customer.pointsRedeemed||0)>0?`Puntos canjeados: ${Number(customer.pointsRedeemed).toLocaleString('es-CL')}<br>`:''}`:'Sin cliente asociado'}<div class="rule"></div><div class="center">¡GRACIAS POR SU COMPRA!<br>LÍA SUPERMARKET</div></section>${voucher}`;
- document.getElementById('printArea').innerHTML=receipt;window.print();
+ const dateText=esc(sale.date||new Date().toLocaleString('es-CL'));
+ const items=(sale.items||[]).map(p=>`<tr><td>${esc(p.name)}<br><small>${Number(p.qty)||1} x ${money(p.price)}</small></td><td class="right">${money((Number(p.price)||0)*(Number(p.qty)||1))}</td></tr>`).join('');
+ const receipt=`<section class="receipt">
+ <h1>LIA SUPERMARKET</h1><div class="center"><b>BOLETA DE VENTA</b><br>Venta N° ${String(sale.no).padStart(4,'0')}<br>${dateText}</div>
+ <div class="rule"></div><b>CLIENTE</b><br>${customer?`${esc(customer.name)}<br>RUT: ${esc(customer.rut)}`:'Consumidor final'}<div class="rule"></div>
+ <table><thead><tr><th>PRODUCTO</th><th class="right">TOTAL</th></tr></thead><tbody>${items}</tbody></table>
+ <div class="rule"></div>Subtotal: <span class="float-right">${money(sale.subtotal||sale.total)}</span><br>Descuento: <span class="float-right">${money(sale.manualDiscount||0)}</span><br>Descuento puntos: <span class="float-right">${money(customer?.pointsDiscount||0)}</span><div class="total">TOTAL: <span class="float-right">${money(sale.total)}</span></div>
+ <div class="rule"></div>MEDIO DE PAGO: <b>${sale.method==='debito'?'TARJETA DÉBITO':'EFECTIVO'}</b><br>
+ ${customer?`Puntos acumulados: ${Number(customer.pointsEarned||0).toLocaleString('es-CL')}<br>Puntos canjeados: ${Number(customer.pointsRedeemed||0).toLocaleString('es-CL')}<br>Saldo puntos: ${Number(customer.pointsBalance||0).toLocaleString('es-CL')}`:'Puntos: No asociados a cliente'}
+ <div class="rule"></div><div class="fake-barcode" aria-label="Código de barras decorativo"></div><div class="center barcode-number">|${String(sale.no).padStart(4,'0')}|${Date.now().toString().slice(-10)}|</div>
+ <div class="rule"></div><div class="center">¡GRACIAS POR SU COMPRA!<br>LIA SUPERMARKET</div></section>`;
+ document.getElementById('printArea').innerHTML=receipt;
+ document.getElementById('receiptPreview').innerHTML=receipt;
+ document.getElementById('receiptModal').classList.add('show');
 }
+function printCurrentReceipt(){window.print();}
+
 function closeModal(id){document.getElementById(id).classList.remove('show')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -481,14 +496,22 @@ const POINTS_PER_UNIT=100;
 const POINTS_PER_REDEMPTION_CLP=2; // 50 puntos = $100
 let loyaltyDiscount=0;
 let pointsToRedeem=0;
+function validateRut(value){
+ const rut=String(value||'').trim().toUpperCase();
+ if(!/^\d{1,2}(?:\.\d{3}){2}-[0-9K]$/.test(rut))return false;
+ const clean=rut.replace(/[.\-]/g,'');const body=clean.slice(0,-1);const dv=clean.slice(-1);
+ let sum=0,mult=2;for(let i=body.length-1;i>=0;i--){sum+=Number(body[i])*mult;mult=mult===7?2:mult+1;}
+ const result=11-(sum%11);const expected=result===11?'0':result===10?'K':String(result);
+ return dv===expected;
+}
 function normalizeRut(rut){return String(rut||'').toUpperCase().replace(/[^0-9K]/g,'');}
 function addCustomer(){
  const name=document.getElementById('cName').value.trim();
  const rut=document.getElementById('cRut').value.trim();
  const phone=document.getElementById('cPhone').value.trim();
  if(!name||!rut){alert('Ingresa nombre y RUT del cliente.');return;}
+ if(!validateRut(rut)){alert('Antes de continuar, revisa que el RUT tenga cuerpo, guion y dígito verificador correcto. Ejemplo: 12.345.678-5.');document.getElementById('cRut').focus();return;}
  const key=normalizeRut(rut);
- if(key.length<8){alert('Revisa el RUT ingresado.');return;}
  const existing=customers.find(c=>normalizeRut(c.rut)===key);
  if(existing){alert('Ya existe un cliente con ese RUT.');return;}
  customers.push({name,rut,phone,points:0,pointsHistory:[]});
@@ -505,7 +528,8 @@ function refreshCustomerOptions(){
  const count=document.getElementById('customerCount');if(count)count.textContent=customers.length+' registrados';
 }
 function selectCustomerByRut(){
- const rut=document.getElementById('saleRut').value;
+ const rut=document.getElementById('saleRut').value.trim();
+ if(rut && !validateRut(rut)){activeCustomer=null;document.getElementById('customerCurrent').textContent='⚠️ Revisa el RUT: debe incluir guion y dígito verificador.';updateLoyaltyDisplay();return;}
  const c=customers.find(x=>normalizeRut(x.rut)===normalizeRut(rut));
  activeCustomer=c||null;
  loyaltyDiscount=0;pointsToRedeem=0;
