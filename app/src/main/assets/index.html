@@ -584,5 +584,20 @@ function removeLogo(){if(!confirm('¿Eliminar el logo guardado en este dispositi
 loadSavedData();
 renderProducts();renderCart();updateStats();
 </script>
+<script>
+(function(){
+  function enterApp(){
+    var splash=document.getElementById('splashScreen');
+    if(!splash || splash.dataset.closed==='1') return;
+    splash.dataset.closed='1';
+    splash.style.opacity='0';
+    splash.style.pointerEvents='none';
+    window.setTimeout(function(){ if(splash.parentNode) splash.parentNode.removeChild(splash); },450);
+  }
+  if(document.readyState==='complete') window.setTimeout(enterApp,900);
+  else window.addEventListener('load',function(){ window.setTimeout(enterApp,900); },{once:true});
+  window.setTimeout(enterApp,3500);
+})();
+</script>
 <footer class="no-print">Simulador educativo: pagos y cajón virtuales. Los datos se guardan en este navegador y dispositivo. Para trasladarlos a otro equipo, exporta un respaldo JSON.</footer>
 </body></html>
