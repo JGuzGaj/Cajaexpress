@@ -9,6 +9,10 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import com.journeyapps.barcodescanner.CaptureActivity;
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
@@ -46,6 +50,7 @@ public class MainActivity extends Activity {
                 return !request.getUrl().getHost().equals("appassets.androidplatform.net");
             }
         });
+        webView.addJavascriptInterface(new Object() { @JavascriptInterface public void scanBarcode() { runOnUiThread(() -> { IntentIntegrator integrator = new IntentIntegrator(MainActivity.this); integrator.setCaptureActivity(CaptureActivity.class); integrator.setDesiredBarcodeFormats(IntentIntegrator.ONE_D_CODE_TYPES); integrator.setPrompt("Enfoca el código de barras"); integrator.setBeepEnabled(true); integrator.setOrientationLocked(false); integrator.initiateScan(); }); } }, "CajaNative");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
@@ -65,6 +70,8 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) { IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data); if (result != null) { if (result.getContents() != null && webView != null) { String code = org.json.JSONObject.quote(result.getContents()); webView.evaluateJavascript("window.onNativeBarcodeScanned && window.onNativeBarcodeScanned(" + code + ")", null); } return; } super.onActivityResult(requestCode, resultCode, data); }
 
     @Override public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
