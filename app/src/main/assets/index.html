@@ -50,13 +50,10 @@ footer{text-align:center;color:#7a8698;font-size:12px;padding:8px 15px 20px}
  .receipt h1{font:bold 17px/1.2 monospace!important;text-align:center;margin:0 0 2mm!important;color:#000!important}
  .receipt .center{text-align:center}.receipt .rule{border-top:1px dashed #000;margin:2mm 0}.receipt table{width:100%;min-width:0;border-collapse:collapse;font:10px monospace}.receipt td{padding:1mm 0;border:0;vertical-align:top}.receipt .right{text-align:right}.receipt .total{font-weight:bold;font-size:14px}.receipt .voucher{page-break-before:always;break-before:page}
 }
-</style>
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:46px;height:46px;object-fit:contain;background:white;border-radius:9px;padding:3px}.header-actions{display:flex;gap:7px;flex-wrap:wrap}.management-screen{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:12px}.management-screen.show{display:block}.management-header{max-width:900px;margin:0 auto 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.management-header h2{margin:0;font-size:19px}.management-content{max-width:900px;margin:0 auto 30px}.management-page{display:none}.management-page.active{display:block}.logo-preview{min-height:145px;border:2px dashed #cbd5e1;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:12px 0;background:#f8fafc;color:#697586}.logo-preview img{max-width:100%;max-height:220px;object-fit:contain}html,body{width:100%;min-height:100%;overflow-x:hidden}main{width:100%;grid-template-columns:minmax(0,1.55fr) minmax(250px,.85fr)}@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.rightcol{display:grid;grid-template-columns:1fr}.rightcol .panel:first-child{grid-column:auto}}@media(max-width:560px){header{align-items:flex-start;flex-direction:column;padding:12px}.header-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.header-actions button{font-size:12px;padding:9px 4px}.brand img{width:40px;height:40px}main{padding:8px;gap:10px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.management-screen{padding:9px}.management-header h2{font-size:17px}}</style>
 </head>
 <body>
-<header>
- <div><h1>🛒 Caja Express · Simulador</h1><small>Terminal de supermercado · Modo práctica</small></div>
- 
-</header>
+<header><div class="brand"><img id="businessLogo" alt="Logo del negocio" hidden><div><h1>🛒 Caja Express</h1><small>Terminal de supermercado · Modo práctica</small></div></div><div class="header-actions"><button onclick="openManagement('customers')">👥 Clientes</button><button onclick="openManagement('products')">📦 Productos</button><button onclick="openManagement('logo')">🖼️ Logo</button></div></header>
 <main class="no-print">
  <section class="panel">
   <div class="panel-head"><h2>🧾 Punto de venta</h2><span id="saleNo" style="font-size:12px;color:#697586">Venta #0001</span></div>
@@ -115,44 +112,13 @@ footer{text-align:center;color:#7a8698;font-size:12px;padding:8px 15px 20px}
    </div>
   </div>
  </section>
- <aside class="rightcol">
-  <section class="panel">
-   <div class="panel-head"><h2>📦 Catálogo de productos</h2><button class="small primary" onclick="showAddProduct()">+ Agregar</button></div>
-   <div class="pad"><input id="productSearch" placeholder="Buscar por nombre o código…" oninput="renderProducts()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin-bottom:10px"><div class="productlist" id="productList"></div></div>
-  </section>
-  <section class="panel">
-   <div class="panel-head"><h2>👥 Clientes</h2><span style="font-size:11px;color:#697586" id="customerCount">0 registrados</span></div>
-   <div class="pad">
-    <div class="formgrid">
-     <div class="field full"><label>Nombre completo</label><input id="cName" placeholder="Nombre del cliente"></div>
-     <div class="field"><label>RUT</label><input id="cRut" placeholder="12.345.678-9"></div>
-     <div class="field"><label>Teléfono (opcional)</label><input id="cPhone" placeholder="+56 9…"></div>
-    </div>
-    <button class="primary" style="width:100%;margin-top:10px" onclick="addCustomer()">Guardar cliente</button>
-    <input id="customerSearch" placeholder="Buscar cliente por nombre o RUT…" oninput="renderCustomers()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin:10px 0">
-    <div id="customerList" style="max-height:150px;overflow:auto"></div>
-    <small style="display:block;color:#697586;margin-top:6px">Importa el archivo .json generado con “Exportar respaldo”. No selecciones el archivo .html de la aplicación.</small>
-   </div>
-  </section>
-  <section class="panel">
-   <div class="panel-head"><h2>➕ Crear producto</h2><span style="font-size:11px;color:#697586">Personaliza catálogo</span></div>
-   <div class="pad">
-    <div class="formgrid">
-     <div class="field full"><label>Nombre del producto</label><input id="pName" placeholder="Ej. Yogur natural"></div>
-     <div class="field"><label>Código de barras</label><div style="display:flex;gap:6px"><input id="pCode" placeholder="780…" style="min-width:0;flex:1"><button class="small dark" type="button" onclick="startCameraScanner('product')" title="Leer código con la cámara">📷</button></div></div>
-     <div class="field"><label>Precio (CLP)</label><input id="pPrice" type="number" min="1" placeholder="1290"></div>
-     <div class="field full"><label>Categoría</label><select id="pCategory"><option>Abarrotes</option><option>Lácteos</option><option>Panadería</option><option>Bebidas</option><option>Aseo</option><option>Otros</option></select></div>
-    </div><button class="primary" style="width:100%;margin-top:10px" onclick="addProduct()">Guardar producto</button>
-    <small id="addMsg" style="display:block;color:#16834a;margin-top:6px"></small>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
-     <button class="small" onclick="exportBackup()">⬇️ Exportar respaldo</button>
-     <label class="small" style="background:#e8eef8;border-radius:9px;padding:7px 9px;cursor:pointer">⬆️ Importar respaldo JSON<input type="file" accept=".json,application/json,.txt,text/plain" onchange="importBackup(this.files[0]);this.value=''" style="display:none"></label>
-    </div>
-   </div>
-  </section>
- </aside>
+ <aside class="rightcol"><section class="panel"><div class="panel-head"><h2>📦 Catálogo de productos</h2><button class="small primary" onclick="openManagement('products')">Administrar</button></div><div class="pad"><input id="productSearch" placeholder="Buscar por nombre o código…" oninput="renderProducts()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin-bottom:10px"><div class="productlist" id="productList"></div></div></section><section class="panel"><div class="panel-head"><h2>⚙️ Administración</h2></div><div class="pad" style="display:grid;gap:9px"><button class="primary" onclick="openManagement('customers')">👥 Administrar clientes</button><button class="primary" onclick="openManagement('products')">📦 Administrar productos</button><button onclick="openManagement('logo')">🖼️ Configurar logo</button><button onclick="exportBackup()">⬇️ Exportar respaldo</button><label class="small" style="background:#e8eef8;border-radius:9px;padding:10px;text-align:center">⬆️ Importar respaldo JSON<input type="file" accept=".json,application/json" onchange="importBackup(this.files[0]);this.value=''" style="display:none"></label></div></section></aside>
 </main>
-<div id="printArea"></div>
+<div id="managementScreen" class="management-screen" aria-hidden="true"><div class="management-header"><button class="dark" onclick="closeManagement()">← Volver a caja</button><h2 id="managementTitle">Administración</h2></div><div class="management-content">
+<section class="panel management-page" id="customersPage"><div class="panel-head"><h2>👥 Clientes</h2><span id="customerCount">0 registrados</span></div><div class="pad"><div class="formgrid"><div class="field full"><label>Nombre completo</label><input id="cName" placeholder="Nombre del cliente"></div><div class="field"><label>RUT</label><input id="cRut" placeholder="12.345.678-9"></div><div class="field"><label>Teléfono (opcional)</label><input id="cPhone" placeholder="+56 9…"></div></div><button class="primary" style="width:100%;margin-top:10px" onclick="addCustomer()">Guardar cliente</button><input id="customerSearch" placeholder="Buscar cliente por nombre o RUT…" oninput="renderCustomers()" style="width:100%;padding:9px;margin:10px 0"><div id="customerList" style="max-height:45vh;overflow:auto"></div></div></section>
+<section class="panel management-page" id="productsPage"><div class="panel-head"><h2>📦 Agregar producto</h2></div><div class="pad"><div class="formgrid"><div class="field full"><label>Nombre del producto</label><input id="pName" placeholder="Ej. Yogur natural"></div><div class="field"><label>Código de barras</label><div style="display:flex;gap:6px"><input id="pCode" placeholder="780…" style="min-width:0;flex:1"><button class="small dark" onclick="startCameraScanner('product')">📷</button></div></div><div class="field"><label>Precio (CLP)</label><input id="pPrice" type="number" min="1" placeholder="1290"></div><div class="field full"><label>Categoría</label><select id="pCategory"><option>Abarrotes</option><option>Lácteos</option><option>Panadería</option><option>Bebidas</option><option>Aseo</option><option>Otros</option></select></div></div><button class="primary" style="width:100%;margin-top:10px" onclick="addProduct()">Guardar producto</button><small id="addMsg" style="display:block;color:#16834a;margin-top:6px"></small><h3>Productos registrados</h3><div id="managedProductList" style="max-height:38vh;overflow:auto"></div></div></section>
+<section class="panel management-page" id="logoPage"><div class="panel-head"><h2>🖼️ Logo del negocio</h2></div><div class="pad"><p>Selecciona una imagen desde este teléfono. Se guardará en el almacenamiento local de Caja Express y estará disponible al volver a abrir la aplicación.</p><div id="logoPreviewBox" class="logo-preview">Vista previa del logo</div><label class="field">Seleccionar logo (PNG, JPG o WEBP)<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="saveLogoFromFile(this.files[0])"></label><button class="danger" style="width:100%;margin-top:12px" onclick="removeLogo()">Eliminar logo guardado</button><small id="logoMessage"></small></div></section>
+</div></div><div id="printArea"></div>
 <div class="modal" id="cameraModal"><div class="dialog" style="max-width:560px">
  <h2>📷 Escanear con cámara</h2>
  <p>Apunta la cámara trasera al código de barras y mantenlo dentro del recuadro.</p>
@@ -208,7 +174,7 @@ function clearCart(){if(!cart.length)return;if(confirm('¿Vaciar todos los produ
 function applyDiscount(){if(!cart.length){alert('Agrega productos primero.');return}let val=prompt('Ingresa descuento en pesos (CLP):','500');if(val===null)return;discount=Math.min(Math.max(0,Number(val)||0),cart.reduce((s,p)=>s+p.price*p.qty,0));renderCart();beep(700)}
 function renderProducts(){let q=(document.getElementById('productSearch').value||'').toLowerCase();document.getElementById('productList').innerHTML=products.filter(p=>(p.name+' '+p.code+' '+p.cat).toLowerCase().includes(q)).map(p=>`<button class="product" onclick="addToCart(products.find(x=>x.code==='${p.code}'))"><b>${esc(p.name)}</b><span>${money(p.price)} · ${esc(p.code)}</span></button>`).join('')||'<small>No hay coincidencias.</small>'}
 function showAddProduct(){document.getElementById('pName').focus();document.getElementById('pName').scrollIntoView({behavior:'smooth',block:'center'})}
-function addProduct(){let name=document.getElementById('pName').value.trim(),code=document.getElementById('pCode').value.trim(),price=Number(document.getElementById('pPrice').value),cat=document.getElementById('pCategory').value;if(!name||!code||price<=0){alert('Completa nombre, código y precio válido.');return}if(products.some(p=>p.code===code)){alert('Ese código ya existe.');return}products.push({name,code,price,cat});try{localStorage.setItem('cajaExpressProducts',JSON.stringify(products));}catch(e){}['pName','pCode','pPrice'].forEach(id=>document.getElementById(id).value='');document.getElementById('addMsg').textContent='Producto agregado al catálogo.';renderProducts();beep(900,.1)}
+function addProduct(){let name=document.getElementById('pName').value.trim(),code=document.getElementById('pCode').value.trim(),price=Number(document.getElementById('pPrice').value),cat=document.getElementById('pCategory').value;if(!name||!code||price<=0){alert('Completa nombre, código y precio válido.');return}if(products.some(p=>p.code===code)){alert('Ese código ya existe.');return}products.push({name,code,price,cat});try{localStorage.setItem('cajaExpressProducts',JSON.stringify(products));}catch(e){}['pName','pCode','pPrice'].forEach(id=>document.getElementById(id).value='');document.getElementById('addMsg').textContent='Producto agregado y guardado en este dispositivo.';renderProducts();renderManagedProducts();beep(900,.1)}
 function openPOS(method){if(!cart.length){alert('La venta no tiene productos.');return}pendingMethod=method;pendingAmount=Math.max(0,cart.reduce((s,p)=>s+p.price*p.qty,0)-discount-loyaltyDiscount);document.getElementById('posAmount').textContent=money(pendingAmount);document.getElementById('posTitle').textContent=method==='debito'?'Terminal POS · Débito / Crédito':'Pago en efectivo';document.getElementById('posStatus').textContent=method==='debito'?'Seleccione cómo presentar la tarjeta':'Ingrese el monto recibido en efectivo';document.getElementById('posFinish').style.display=method==='efectivo'?'block':'none';document.getElementById('posModal').classList.add('show');beep(500,.12)}
 function posTap(mode){if(pendingMethod==='efectivo')return;let names={insertar:'Tarjeta insertada · Leyendo chip…',contactless:'Tarjeta acercada · Leyendo NFC…',deslizar:'Banda magnética leída…'};document.getElementById('posStatus').textContent=names[mode]+' PIN simulado / autorización';document.getElementById('posFinish').style.display='block';beep(740,.1)}
 function completePayment(){if(pendingMethod==='efectivo'){let received=Number(prompt('Monto recibido en efectivo (CLP):',String(pendingAmount)));if(!Number.isFinite(received)||received<pendingAmount){alert('El monto recibido es insuficiente.');return}alert('Pago aprobado. Vuelto: '+money(received-pendingAmount));cashIn+=received;cashTotal+=pendingAmount}else{cardIn+=pendingAmount;cardTotal+=pendingAmount}let sale={no:saleNumber++,date:new Date().toLocaleString('es-CL'),items:cart.map(x=>({...x})),subtotal:cart.reduce((sum,x)=>sum+x.price*x.qty,0),manualDiscount:discount,total:pendingAmount,method:pendingMethod};
@@ -615,6 +581,13 @@ function importBackup(file){
  reader.readAsText(file);
 }
 
+function openManagement(type){const el=document.getElementById('managementScreen');el.classList.add('show');el.setAttribute('aria-hidden','false');document.querySelectorAll('.management-page').forEach(p=>p.classList.remove('active'));const names={customers:'Administrar clientes',products:'Administrar productos',logo:'Logo del negocio'};document.getElementById('managementTitle').textContent=names[type];document.getElementById(type+'Page').classList.add('active');if(type==='customers'){renderCustomers();refreshCustomerOptions()}if(type==='products')renderManagedProducts();if(type==='logo')renderLogoPreview()}
+function closeManagement(){document.getElementById('managementScreen').classList.remove('show');document.getElementById('managementScreen').setAttribute('aria-hidden','true')}
+function renderManagedProducts(){const el=document.getElementById('managedProductList');if(el)el.innerHTML=products.map(p=>'<div class="customer-entry"><span><b>'+esc(p.name)+'</b><br><small>'+esc(p.code)+' · '+money(p.price)+'</small></span></div>').join('')||'<small>No hay productos registrados.</small>'}
+function saveLogoFromFile(file){if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){alert('Selecciona una imagen PNG, JPG o WEBP.');return}if(file.size>3000000){alert('El logo debe pesar menos de 3 MB.');return}const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem('cajaExpressBusinessLogo',String(reader.result));applySavedLogo();renderLogoPreview();document.getElementById('logoMessage').textContent='Logo guardado en este dispositivo.'}catch(e){alert('No se pudo guardar el logo. Prueba con una imagen más pequeña.')}};reader.readAsDataURL(file)}
+function applySavedLogo(){const data=localStorage.getItem('cajaExpressBusinessLogo'),img=document.getElementById('businessLogo');if(img){if(data){img.src=data;img.hidden=false}else{img.removeAttribute('src');img.hidden=true}}}
+function renderLogoPreview(){const box=document.getElementById('logoPreviewBox');if(!box)return;const data=localStorage.getItem('cajaExpressBusinessLogo');box.innerHTML=data?'<img src="'+data+'" alt="Logo guardado">':'Vista previa del logo'}
+function removeLogo(){if(!confirm('¿Eliminar el logo guardado en este dispositivo?'))return;localStorage.removeItem('cajaExpressBusinessLogo');applySavedLogo();renderLogoPreview();document.getElementById('logoMessage').textContent='Logo eliminado del dispositivo.'}
 loadSavedData();
 renderProducts();renderCart();updateStats();
 </script>
