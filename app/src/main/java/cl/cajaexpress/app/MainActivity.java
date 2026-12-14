@@ -2,6 +2,9 @@ package cl.cajaexpress.app;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.webkit.PermissionRequest;
@@ -50,7 +53,25 @@ public class MainActivity extends Activity {
                 return !request.getUrl().getHost().equals("appassets.androidplatform.net");
             }
         });
-        webView.addJavascriptInterface(new Object() { @JavascriptInterface public void scanBarcode() { runOnUiThread(() -> { IntentIntegrator integrator = new IntentIntegrator(MainActivity.this); integrator.setCaptureActivity(CaptureActivity.class); integrator.setDesiredBarcodeFormats(IntentIntegrator.ONE_D_CODE_TYPES); integrator.setPrompt("Enfoca el código de barras"); integrator.setBeepEnabled(true); integrator.setOrientationLocked(false); integrator.initiateScan(); }); } }, "CajaNative");
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void scanBarcode() { runOnUiThread(() -> { IntentIntegrator integrator = new IntentIntegrator(MainActivity.this); integrator.setCaptureActivity(CaptureActivity.class); integrator.setDesiredBarcodeFormats(IntentIntegrator.ONE_D_CODE_TYPES); integrator.setPrompt("Enfoca el código de barras"); integrator.setBeepEnabled(true); integrator.setOrientationLocked(false); integrator.initiateScan(); }); }
+            @JavascriptInterface public void printReceipt() {
+                runOnUiThread(() -> {
+                    PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    if (printManager == null || webView == null) {
+                        Toast.makeText(MainActivity.this, "No se pudo iniciar la impresión.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    android.webkit.PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter("Boleta LIA SUPERMARKET");
+                    PrintAttributes attributes = new PrintAttributes.Builder()
+                        .setMediaSize(PrintAttributes.MediaSize.UNKNOWN_PORTRAIT)
+                        .setResolution(new PrintAttributes.Resolution("lia", "LIA Printer", 203, 203))
+                        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                        .build();
+                    printManager.print("Boleta LIA SUPERMARKET", adapter, attributes);
+                });
+            }
+        }, "CajaNative");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
