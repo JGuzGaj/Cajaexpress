@@ -98,6 +98,9 @@ td,th{border-bottom-color:#f4e5f1}
 
 .float-right{float:right}.receipt-dialog{max-width:520px;max-height:90vh;overflow:auto}.receipt-preview{max-height:62vh;overflow:auto;background:#fff;border:1px solid #ead8e8;border-radius:9px;padding:6px;margin:12px 0}.fake-barcode{height:48px;width:100%;margin:10px auto 3px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 13px,#111 13px 14px,#fff 14px 18px);}.barcode-number{text-align:center;font:10px monospace;letter-spacing:2px}.receipt-preview .receipt{border:0;padding:8px;width:100%;color:#111}.receipt-preview table{min-width:0;width:100%}.receipt-preview th,.receipt-preview td{padding:5px 2px;font-size:11px}.receipt-preview th{color:#222;background:#fff}.receipt-preview .total{font-weight:900;font-size:15px}.receipt-preview .right{text-align:right}
 @media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:56mm!important}.receipt{width:56mm!important}}
+
+.receipt-brand{text-align:center;margin:0 auto 2mm}.receipt-logo{display:block;width:34mm;max-height:30mm;object-fit:contain;margin:0 auto 2mm}.receipt-brand-fallback{display:inline-block;text-align:center;font-weight:900;font-size:23px;line-height:.9;color:#79118f;border:2px solid #d51a9b;border-radius:50%;padding:8px 14px}.receipt-brand-fallback small{font-size:9px;letter-spacing:2px}
+@media print{#receiptModal{display:none!important}#printArea{display:block!important;position:static!important;width:56mm!important}#printArea .receipt{display:block!important}}
 </style>
 </head>
 <body><div id="splashScreen"><div class="splash-mark"><div class="splash-cart">🛒</div><div class="splash-lia">LIA</div><div class="splash-ribbon">SUPERMARKET</div></div><div class="splash-loading">Cargando LIA SUPERMARKET…<div class="splash-track"><span></span></div></div></div>
@@ -259,7 +262,10 @@ function printReceipt(sale=sales[0]){
  const customer=sale.customer||null;
  const dateText=esc(sale.date||new Date().toLocaleString('es-CL'));
  const items=(sale.items||[]).map(p=>`<tr><td>${esc(p.name)}<br><small>${Number(p.qty)||1} x ${money(p.price)}</small></td><td class="right">${money((Number(p.price)||0)*(Number(p.qty)||1))}</td></tr>`).join('');
+ const savedLogo=localStorage.getItem('cajaExpressBusinessLogo')||'';
+ const logoMarkup=savedLogo?`<img class="receipt-logo" src="${savedLogo}" alt="Logo LIA SUPERMARKET">`:`<div class="receipt-brand-fallback">LIA<br><small>SUPERMARKET</small></div>`;
  const receipt=`<section class="receipt">
+ <div class="receipt-brand">${logoMarkup}</div>
  <h1>LIA SUPERMARKET</h1><div class="center"><b>BOLETA DE VENTA</b><br>Venta N° ${String(sale.no).padStart(4,'0')}<br>${dateText}</div>
  <div class="rule"></div><b>CLIENTE</b><br>${customer?`${esc(customer.name)}<br>RUT: ${esc(customer.rut)}`:'Consumidor final'}<div class="rule"></div>
  <table><thead><tr><th>PRODUCTO</th><th class="right">TOTAL</th></tr></thead><tbody>${items}</tbody></table>
@@ -272,7 +278,17 @@ function printReceipt(sale=sales[0]){
  document.getElementById('receiptPreview').innerHTML=receipt;
  document.getElementById('receiptModal').classList.add('show');
 }
-function printCurrentReceipt(){window.print();}
+function printCurrentReceipt(){
+ const area=document.getElementById('printArea');
+ if(!area||!area.innerHTML.trim()){alert('No hay una boleta preparada para imprimir.');return;}
+ if(window.CajaNative&&typeof window.CajaNative.printReceipt==='function'){
+   window.CajaNative.printReceipt();
+ }else if(typeof window.print==='function'){
+   window.print();
+ }else{
+   alert('La impresión no está disponible en este dispositivo.');
+ }
+}
 
 function closeModal(id){document.getElementById(id).classList.remove('show')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
