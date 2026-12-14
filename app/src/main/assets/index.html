@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Caja · Supermercado</title>
+<style>
+:root{--bg:#eef2f7;--panel:#fff;--ink:#172033;--muted:#697586;--blue:#175cd3;--blue2:#0b4ab3;--green:#16834a;--red:#c43232;--line:#dce3ed;--dark:#111827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#102b55,#175cd3);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 3px 12px #14213d30}
+header h1{font-size:21px;margin:0}header small{opacity:.8}.top-actions{display:flex;gap:8px;align-items:center}
+button,input,select{font:inherit}button{border:0;border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:650;background:#e8eef8;color:#172033}button:hover{filter:brightness(.96)}button.primary{background:var(--blue);color:white}button.success{background:var(--green);color:white}button.danger{background:#fee4e2;color:#a42323}button.dark{background:#25334a;color:#fff}button.small{padding:6px 9px;font-size:13px}
+main{max-width:1500px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.85fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px #15213a0a;overflow:hidden}.panel-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panel-head h2{font-size:16px;margin:0}.pad{padding:15px}
+.scanbar{display:flex;gap:8px}.scanbar input{flex:1;min-width:0;font-size:18px;padding:13px;border:2px solid #c6d5ea;border-radius:10px;outline:none}.scanbar input:focus{border-color:var(--blue)}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.quick button{font-size:13px}
+.display{background:#101c2e;color:#d9fbe8;border-radius:12px;padding:14px;margin-top:14px;min-height:112px;display:flex;justify-content:space-between;gap:12px;align-items:center}.display .itemname{font-size:18px;font-weight:700}.display .hint{color:#9fb3c9;font-size:12px}.display .price{font-size:30px;font-weight:800;white-space:nowrap}
+.table-wrap{overflow:auto;max-height:390px}table{width:100%;border-collapse:collapse;min-width:460px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #edf0f5}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#fafbfd;position:sticky;top:0}td.num,th.num{text-align:right}.qty{display:flex;align-items:center;gap:5px}.qty button{padding:3px 8px}.empty{text-align:center;color:var(--muted);padding:30px}
+.totalbox{background:#f3f7fc;border-radius:12px;padding:14px;margin-top:12px}.line{display:flex;justify-content:space-between;margin:5px 0;color:#475467}.grand{font-size:29px;font-weight:850;color:#102b55;border-top:1px solid #d8e1ed;padding-top:10px;margin-top:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.actions button{padding:13px 8px}.rightcol{display:flex;flex-direction:column;gap:16px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:flex;flex-direction:column;gap:4px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select{border:1px solid #cfd8e5;border-radius:8px;padding:9px;min-width:0;background:white}
+.productlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:235px;overflow:auto}.product{border:1px solid var(--line);border-radius:9px;padding:9px;text-align:left;background:#fff}.product b{display:block;font-size:13px}.product span{font-size:12px;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#d7fbe6}.dot{width:8px;height:8px;border-radius:50%;background:#42d392}
+.modal{position:fixed;inset:0;background:#0c1729a8;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}.modal.show{display:flex}.dialog{background:#fff;border-radius:16px;max-width:470px;width:100%;padding:20px;box-shadow:0 20px 60px #0004}.dialog h2{margin:0 0 6px}.dialog p{color:var(--muted);margin:5px 0 14px}.pos-screen{background:#102033;color:#baf7d0;border-radius:12px;padding:18px;text-align:center}.pos-screen .amount{font-size:32px;font-weight:850;margin:8px}.pos-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.receipt{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;border:1px dashed #9aa7b7;padding:12px;background:#fff}
+footer{text-align:center;color:#7a8698;font-size:12px;padding:8px 15px 20px}
+.camera-frame{position:relative;background:#0b1220;border-radius:12px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+#cameraVideo{width:100%;max-height:62vh;object-fit:cover}
+.camera-guide{position:absolute;left:8%;right:8%;top:34%;height:32%;border:3px solid #31d58a;border-radius:12px;box-shadow:0 0 0 999px #0003;pointer-events:none}
+.camera-status{padding:10px;text-align:center;font-weight:650;color:#175cd3}
+.customer-strip{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr);gap:10px;align-items:end;margin-top:12px;padding:10px;background:#f4f7fb;border:1px solid #e0e7f0;border-radius:10px}
+.customer-strip .field input{width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px}
+.customer-current{background:#e8f2ff;color:#174b8d;padding:10px;border-radius:8px;font-weight:700;font-size:13px;min-height:39px}
+.loyalty-box{margin-top:10px;padding:11px;border:1px solid #cce8d8;background:#f0fbf5;border-radius:10px;display:grid;gap:8px}
+.loyalty-info{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.loyalty-info b{color:#12633b}.loyalty-info span,.loyalty-box small{font-size:12px;color:#527263}
+.loyalty-redeem{display:flex;gap:7px;align-items:end;flex-wrap:wrap}.loyalty-redeem label{font-size:12px;font-weight:650;color:#527263}.loyalty-redeem input{width:120px;padding:8px;border:1px solid #b8d8c6;border-radius:8px}
+.customer-entry{padding:8px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.customer-entry button{padding:5px 8px;font-size:12px}
+@media(max-width:560px){.customer-strip{grid-template-columns:1fr}.scanbar{flex-wrap:wrap}.scanbar button{flex:0 0 auto}.productlist{grid-template-columns:1fr 1fr}.panel-head{padding:11px}.pad{padding:11px}.table-wrap{max-height:300px}.actions button{font-size:13px;padding:11px 5px}}
+
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.rightcol{display:grid;grid-template-columns:1fr 1fr}.rightcol .panel:first-child{grid-column:1/-1}}
+@media(max-width:560px){header{padding:13px}header h1{font-size:18px}.rightcol{display:flex}.formgrid{grid-template-columns:1fr 1fr}.display .price{font-size:24px}.actions{grid-template-columns:1fr 1fr}.scanbar input{font-size:16px}}
+@media print{body{background:white}.no-print,header,main{display:none!important}#printArea{display:block!important}}
+#printArea{display:none}
+@media print{
+ @page{size:56mm auto;margin:0}
+ html,body{width:56mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ #printArea{display:block!important;width:56mm!important;margin:0!important;padding:0!important}
+ .receipt{width:56mm!important;max-width:56mm!important;margin:0!important;padding:3mm 2.5mm!important;border:0!important;background:#fff!important;color:#000!important;font:10px/1.35 monospace!important;white-space:normal!important;overflow-wrap:anywhere}
+ .receipt h1{font:bold 17px/1.2 monospace!important;text-align:center;margin:0 0 2mm!important;color:#000!important}
+ .receipt .center{text-align:center}.receipt .rule{border-top:1px dashed #000;margin:2mm 0}.receipt table{width:100%;min-width:0;border-collapse:collapse;font:10px monospace}.receipt td{padding:1mm 0;border:0;vertical-align:top}.receipt .right{text-align:right}.receipt .total{font-weight:bold;font-size:14px}.receipt .voucher{page-break-before:always;break-before:page}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🛒 Caja Express · Simulador</h1><small>Terminal de supermercado · Modo práctica</small></div>
+ 
+</header>
+<main class="no-print">
+ <section class="panel">
+  <div class="panel-head"><h2>🧾 Punto de venta</h2><span id="saleNo" style="font-size:12px;color:#697586">Venta #0001</span></div>
+  <div class="pad">
+   <div class="scanbar"><input id="barcode" placeholder="Escanear código o escribir producto…" autocomplete="off"><button class="primary" onclick="scanProduct()">Agregar ↵</button><button class="dark" type="button" onclick="startCameraScanner()">📷 Cámara</button></div>
+   <div style="font-size:12px;color:#697586;margin-top:7px">💡 Puedes usar un lector USB/Bluetooth: enfoca el campo y escanea. También puedes escribir el código y presionar Enter.</div>
+   <div class="customer-strip">
+    <div class="field"><label>Cliente asociado a esta venta (RUT)</label>
+     <input id="saleRut" placeholder="Ej. 12.345.678-9" list="customerRutList" oninput="selectCustomerByRut()" autocomplete="off">
+     <datalist id="customerRutList"></datalist>
+    </div>
+    <div class="customer-current" id="customerCurrent">👤 Venta sin cliente asociado</div>
+   </div>
+   <div class="loyalty-box" id="loyaltyBox">
+    <div class="loyalty-info"><b>⭐ Club de puntos</b><span id="loyaltyBalance">Selecciona un cliente para ver sus puntos.</span></div>
+    <div class="loyalty-redeem">
+     <label for="redeemPoints">Canjear puntos</label>
+     <input id="redeemPoints" type="number" min="0" step="1" placeholder="Puntos a usar">
+     <button class="small primary" onclick="applyPointsRedemption()">Aplicar canje</button>
+     <button class="small" onclick="cancelPointsRedemption()">Quitar</button>
+    </div>
+    <small id="loyaltyMessage">Acumula 100 puntos por cada unidad comprada. 50 puntos equivalen a $100.</small>
+   </div>
+   <div class="quick">
+    <button onclick="scanByCode('780123456001')">Leche</button><button onclick="scanByCode('780123456002')">Pan</button><button onclick="scanByCode('780123456003')">Arroz</button><button onclick="scanByCode('780123456004')">Bebida</button><button onclick="scanByCode('780123456005')">Huevos</button>
+   </div>
+   <div class="display"><div><div class="hint">ÚLTIMO PRODUCTO</div><div class="itemname" id="lastName">Esperando producto…</div><div class="hint" id="lastCode">Escanea un código o selecciónalo del catálogo</div></div><div class="price" id="lastPrice">$0</div></div>
+  </div>
+  <div class="pad" style="padding-top:0">
+   <div style="border:1px solid #cbd8e8;border-radius:11px;padding:10px 12px;background:linear-gradient(120deg,#f5f9ff,#eef5ff);display:flex;justify-content:space-between;gap:10px;align-items:center">
+    <div><b style="font-size:13px">🖥️ Vista del cliente</b><div id="customerPreview" style="font-size:12px;color:#697586">Bienvenido. Sus productos aparecerán aquí.</div></div>
+    <div style="text-align:right;white-space:nowrap"><small style="color:#697586">TOTAL</small><div id="customerTotal" style="font-size:20px;font-weight:850;color:#175cd3">$0</div></div>
+   </div>
+  </div>
+  <div class="table-wrap">
+   <table><thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th class="num">Subtotal</th><th></th></tr></thead><tbody id="cartBody"><tr><td colspan="5" class="empty">La venta está vacía. Agrega productos.</td></tr></tbody></table>
+  </div>
+  <div class="pad">
+   <div class="totalbox">
+    <div class="line"><span>Artículos</span><b id="units">0</b></div>
+    <div class="line"><span>Subtotal</span><b id="subtotal">$0</b></div>
+    <div class="line"><span>Descuento</span><b id="discountLabel">$0</b></div>
+    <div class="grand line"><span>TOTAL</span><span id="total">$0</span></div>
+   </div>
+   <div class="actions">
+    <button class="success" onclick="openPOS('debito')">💳 Pagar con tarjeta</button>
+    <button class="primary" onclick="openPOS('efectivo')">💵 Pago efectivo</button>
+    <button onclick="applyDiscount()">％ Descuento</button>
+    <button onclick="printReceipt()">🖨️ Imprimir última boleta</button>
+    <button class="danger" onclick="clearCart()">Vaciar venta</button>
+    <button class="dark" onclick="openCash()">🧮 Caja / turno</button>
+    <button onclick="openCustomerScreen()">🖥️ Pantalla cliente</button>
+    <button onclick="openDrawer()">🗄️ Abrir cajón</button>
+    <button onclick="toggleSound()" id="soundBtn">🔊 Sonido activado</button>
+    <button onclick="newSale()">Nueva venta</button>
+   </div>
+  </div>
+ </section>
+ <aside class="rightcol">
+  <section class="panel">
+   <div class="panel-head"><h2>📦 Catálogo de productos</h2><button class="small primary" onclick="showAddProduct()">+ Agregar</button></div>
+   <div class="pad"><input id="productSearch" placeholder="Buscar por nombre o código…" oninput="renderProducts()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin-bottom:10px"><div class="productlist" id="productList"></div></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>👥 Clientes</h2><span style="font-size:11px;color:#697586" id="customerCount">0 registrados</span></div>
+   <div class="pad">
+    <div class="formgrid">
+     <div class="field full"><label>Nombre completo</label><input id="cName" placeholder="Nombre del cliente"></div>
+     <div class="field"><label>RUT</label><input id="cRut" placeholder="12.345.678-9"></div>
+     <div class="field"><label>Teléfono (opcional)</label><input id="cPhone" placeholder="+56 9…"></div>
+    </div>
+    <button class="primary" style="width:100%;margin-top:10px" onclick="addCustomer()">Guardar cliente</button>
+    <input id="customerSearch" placeholder="Buscar cliente por nombre o RUT…" oninput="renderCustomers()" style="width:100%;padding:9px;border:1px solid #cfd8e5;border-radius:8px;margin:10px 0">
+    <div id="customerList" style="max-height:150px;overflow:auto"></div>
+    <small style="display:block;color:#697586;margin-top:6px">Importa el archivo .json generado con “Exportar respaldo”. No selecciones el archivo .html de la aplicación.</small>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>➕ Crear producto</h2><span style="font-size:11px;color:#697586">Personaliza catálogo</span></div>
+   <div class="pad">
+    <div class="formgrid">
+     <div class="field full"><label>Nombre del producto</label><input id="pName" placeholder="Ej. Yogur natural"></div>
+     <div class="field"><label>Código de barras</label><div style="display:flex;gap:6px"><input id="pCode" placeholder="780…" style="min-width:0;flex:1"><button class="small dark" type="button" onclick="startCameraScanner('product')" title="Leer código con la cámara">📷</button></div></div>
+     <div class="field"><label>Precio (CLP)</label><input id="pPrice" type="number" min="1" placeholder="1290"></div>
+     <div class="field full"><label>Categoría</label><select id="pCategory"><option>Abarrotes</option><option>Lácteos</option><option>Panadería</option><option>Bebidas</option><option>Aseo</option><option>Otros</option></select></div>
+    </div><button class="primary" style="width:100%;margin-top:10px" onclick="addProduct()">Guardar producto</button>
+    <small id="addMsg" style="display:block;color:#16834a;margin-top:6px"></small>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">
+     <button class="small" onclick="exportBackup()">⬇️ Exportar respaldo</button>
+     <label class="small" style="background:#e8eef8;border-radius:9px;padding:7px 9px;cursor:pointer">⬆️ Importar respaldo JSON<input type="file" accept=".json,application/json,.txt,text/plain" onchange="importBackup(this.files[0]);this.value=''" style="display:none"></label>
+    </div>
+   </div>
+  </section>
+ </aside>
+</main>
+<div id="printArea"></div>
+<div class="modal" id="cameraModal"><div class="dialog" style="max-width:560px">
+ <h2>📷 Escanear con cámara</h2>
+ <p>Apunta la cámara trasera al código de barras y mantenlo dentro del recuadro.</p>
+ <div class="camera-frame">
+  <video id="cameraVideo" autoplay muted playsinline></video>
+  <div class="camera-guide"></div>
+ </div>
+ <div id="cameraStatus" class="camera-status">Preparando cámara…</div>
+ <div class="pos-actions">
+  <button class="danger" onclick="stopCameraScanner()">Cerrar cámara</button>
+  <button onclick="switchCamera()">🔄 Cambiar cámara</button>
+ </div>
+ <small style="display:block;color:#697586;margin-top:10px">La cámara solo funciona en una página segura (HTTPS o localhost). Abrir el archivo HTML directamente desde Descargas (file://) suele bloquear el acceso. Si el navegador no admite lectura automática, utiliza un lector USB/Bluetooth o escribe el código.</small>
+ </div></div>
+<div class="modal" id="posModal"><div class="dialog">
+ <h2>💳 Terminal POS</h2><p>Simulación de pago. No se conecta a bancos ni procesa tarjetas reales.</p>
+ <div class="pos-screen"><div id="posTitle">Inserte, acerque o deslice tarjeta</div><div class="amount" id="posAmount">$0</div><div id="posStatus">Esperando operación…</div></div>
+ <div class="pos-actions"><button onclick="posTap('insertar')">Insertar chip</button><button onclick="posTap('contactless')">Aproximar tarjeta</button><button onclick="posTap('deslizar')">Deslizar banda</button><button class="danger" onclick="closeModal('posModal')">Cancelar</button></div>
+ <div id="posFinish" style="display:none;margin-top:12px"><button class="success" style="width:100%" onclick="completePayment()">✓ Aprobar pago simulado</button></div>
+ </div></div>
+<div class="modal" id="cashModal"><div class="dialog"><h2>🧮 Gestión de caja</h2><p>Control de turno simulado.</p><div class="line"><span>Fondo inicial</span><b id="openingFund">$50.000</b></div><div class="line"><span>Efectivo recibido</span><b id="cashIn">$0</b></div><div class="line"><span>Ventas con tarjeta</span><b id="cardIn">$0</b></div><div class="line"><span>Ventas realizadas</span><b id="shiftSales">0</b></div><button class="primary" style="width:100%;margin-top:15px" onclick="closeShift()">Cerrar turno (simulado)</button><button style="width:100%;margin-top:7px" onclick="closeModal('cashModal')">Volver</button></div></div>
+<div class="modal" id="drawerModal"><div class="dialog" style="text-align:center">
+ <div style="font-size:48px">🗄️</div><h2>Cajón de dinero</h2><p id="drawerMessage">Cajón abierto (simulación).</p>
+ <div style="background:#eef3fa;border-radius:10px;padding:14px;margin:12px 0"><b>Fondo inicial</b><div style="font-size:24px;font-weight:850" id="drawerFund">$50.000</div><small>Este cajón es virtual; no controla hardware físico.</small></div>
+ <button class="primary" style="width:100%" onclick="closeModal('drawerModal')">Cerrar cajón</button>
+ </div></div>
+<div class="modal" id="historyModal"><div class="dialog"><h2>📋 Últimas ventas</h2><div id="historyList" style="max-height:300px;overflow:auto"></div><button style="width:100%;margin-top:12px" onclick="closeModal('historyModal')">Cerrar</button></div></div>
+<script>
+const money=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
+let products=[
+ {code:'780123456001',name:'Leche entera 1 litro',price:1190,cat:'Lácteos'},
+ {code:'780123456002',name:'Pan molde tradicional',price:1890,cat:'Panadería'},
+ {code:'780123456003',name:'Arroz grado 1 kg',price:1590,cat:'Abarrotes'},
+ {code:'780123456004',name:'Bebida cola 1.5 L',price:1990,cat:'Bebidas'},
+ {code:'780123456005',name:'Huevos bandeja 12 un.',price:3490,cat:'Lácteos'},
+ {code:'780123456006',name:'Aceite vegetal 1 L',price:2490,cat:'Abarrotes'},
+ {code:'780123456007',name:'Detergente  pese 1 kg',price:3290,cat:'Aseo'},
+ {code:'780123456008',name:'Galletas chocolate',price:990,cat:'Abarrotes'},
+ {code:'780123456009',name:'Agua mineral 1.5 L',price:1090,cat:'Bebidas'},
+ {code:'780123456010',name:'Queso laminado 250 g',price:2790,cat:'Lácteos'}
+];
+let cart=[],discount=0,soundOn=true,saleNumber=1,sales=[],cashTotal=0,cardTotal=0,cashIn=0,cardIn=0,pendingMethod='efectivo',pendingAmount=0;
+function beep(freq=880,dur=.09,type='sine'){if(!soundOn)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);o.onended=()=>c.close()}catch(e){}}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊 Sonido activado':'🔇 Sonido desactivado';if(soundOn)beep()}
+function scanByCode(code){document.getElementById('barcode').value=code;scanProduct()}
+function scanProduct(){let q=document.getElementById('barcode').value.trim().toLowerCase();if(!q)return;let p=products.find(x=>x.code.toLowerCase()===q)||products.find(x=>x.name.toLowerCase().includes(q));if(!p){beep(180,.2,'square');alert('Producto no encontrado. Puedes crearlo en el catálogo.');return}addToCart(p);document.getElementById('barcode').value='';}
+document.getElementById('barcode').addEventListener('keydown',e=>{if(e.key==='Enter')scanProduct()});
+function addToCart(p){let item=cart.find(x=>x.code===p.code);if(item)item.qty++;else cart.push({...p,qty:1});document.getElementById('lastName').textContent=p.name;document.getElementById('lastCode').textContent='Código: '+p.code;document.getElementById('lastPrice').textContent=money(p.price);supermarketSound('scan');renderCart()}
+function renderCart(){let body=document.getElementById('cartBody');if(!cart.length){body.innerHTML='<tr><td colspan="5" class="empty">La venta está vacía. Agrega productos.</td></tr>'}else body.innerHTML=cart.map((p,i)=>`<tr><td><b>${esc(p.name)}</b><br><small style="color:#8994a5">${esc(p.code)}</small></td><td>${money(p.price)}</td><td><div class="qty"><button onclick="changeQty(${i},-1)">−</button><b>${p.qty}</b><button onclick="changeQty(${i},1)">+</button></div></td><td class="num"><b>${money(p.price*p.qty)}</b></td><td><button class="small danger" onclick="removeItem(${i})">✕</button></td></tr>`).join('');let sub=cart.reduce((s,p)=>s+p.price*p.qty,0),total=Math.max(0,sub-discount-loyaltyDiscount);document.getElementById('units').textContent=cart.reduce((s,p)=>s+p.qty,0);document.getElementById('subtotal').textContent=money(sub);document.getElementById('discountLabel').textContent=money(discount+loyaltyDiscount);document.getElementById('total').textContent=money(total)}
+function changeQty(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);beep(650,.05);renderCart()}
+function removeItem(i){cart.splice(i,1);beep(300,.08);renderCart()}
+function clearCart(){if(!cart.length)return;if(confirm('¿Vaciar todos los productos de esta venta?')){cart=[];discount=0;loyaltyDiscount=0;pointsToRedeem=0;document.getElementById('redeemPoints').value='';updateLoyaltyDisplay();renderCart();beep(260,.12)}}
+function applyDiscount(){if(!cart.length){alert('Agrega productos primero.');return}let val=prompt('Ingresa descuento en pesos (CLP):','500');if(val===null)return;discount=Math.min(Math.max(0,Number(val)||0),cart.reduce((s,p)=>s+p.price*p.qty,0));renderCart();beep(700)}
+function renderProducts(){let q=(document.getElementById('productSearch').value||'').toLowerCase();document.getElementById('productList').innerHTML=products.filter(p=>(p.name+' '+p.code+' '+p.cat).toLowerCase().includes(q)).map(p=>`<button class="product" onclick="addToCart(products.find(x=>x.code==='${p.code}'))"><b>${esc(p.name)}</b><span>${money(p.price)} · ${esc(p.code)}</span></button>`).join('')||'<small>No hay coincidencias.</small>'}
+function showAddProduct(){document.getElementById('pName').focus();document.getElementById('pName').scrollIntoView({behavior:'smooth',block:'center'})}
+function addProduct(){let name=document.getElementById('pName').value.trim(),code=document.getElementById('pCode').value.trim(),price=Number(document.getElementById('pPrice').value),cat=document.getElementById('pCategory').value;if(!name||!code||price<=0){alert('Completa nombre, código y precio válido.');return}if(products.some(p=>p.code===code)){alert('Ese código ya existe.');return}products.push({name,code,price,cat});try{localStorage.setItem('cajaExpressProducts',JSON.stringify(products));}catch(e){}['pName','pCode','pPrice'].forEach(id=>document.getElementById(id).value='');document.getElementById('addMsg').textContent='Producto agregado al catálogo.';renderProducts();beep(900,.1)}
+function openPOS(method){if(!cart.length){alert('La venta no tiene productos.');return}pendingMethod=method;pendingAmount=Math.max(0,cart.reduce((s,p)=>s+p.price*p.qty,0)-discount-loyaltyDiscount);document.getElementById('posAmount').textContent=money(pendingAmount);document.getElementById('posTitle').textContent=method==='debito'?'Terminal POS · Débito / Crédito':'Pago en efectivo';document.getElementById('posStatus').textContent=method==='debito'?'Seleccione cómo presentar la tarjeta':'Ingrese el monto recibido en efectivo';document.getElementById('posFinish').style.display=method==='efectivo'?'block':'none';document.getElementById('posModal').classList.add('show');beep(500,.12)}
+function posTap(mode){if(pendingMethod==='efectivo')return;let names={insertar:'Tarjeta insertada · Leyendo chip…',contactless:'Tarjeta acercada · Leyendo NFC…',deslizar:'Banda magnética leída…'};document.getElementById('posStatus').textContent=names[mode]+' PIN simulado / autorización';document.getElementById('posFinish').style.display='block';beep(740,.1)}
+function completePayment(){if(pendingMethod==='efectivo'){let received=Number(prompt('Monto recibido en efectivo (CLP):',String(pendingAmount)));if(!Number.isFinite(received)||received<pendingAmount){alert('El monto recibido es insuficiente.');return}alert('Pago aprobado. Vuelto: '+money(received-pendingAmount));cashIn+=received;cashTotal+=pendingAmount}else{cardIn+=pendingAmount;cardTotal+=pendingAmount}let sale={no:saleNumber++,date:new Date().toLocaleString('es-CL'),items:cart.map(x=>({...x})),subtotal:cart.reduce((sum,x)=>sum+x.price*x.qty,0),manualDiscount:discount,total:pendingAmount,method:pendingMethod};
+let earnedPoints=activeCustomer?cart.reduce((sum,item)=>sum+item.qty*POINTS_PER_UNIT,0):0;
+if(activeCustomer){
+ const customer=customers.find(c=>normalizeRut(c.rut)===normalizeRut(activeCustomer.rut));
+ if(customer){
+  const before=Number(customer.points)||0;
+  customer.points=Math.max(0,before-pointsToRedeem)+earnedPoints;
+  customer.pointsHistory=Array.isArray(customer.pointsHistory)?customer.pointsHistory:[];
+  if(pointsToRedeem)customer.pointsHistory.unshift({date:new Date().toLocaleString('es-CL'),type:'Canje',points:-pointsToRedeem,pesos:loyaltyDiscount,saleNo:sale.no});
+  if(earnedPoints)customer.pointsHistory.unshift({date:new Date().toLocaleString('es-CL'),type:'Acumulación',points:earnedPoints,pesos:0,saleNo:sale.no});
+  saveCustomers();
+  sale.customer={name:customer.name,rut:customer.rut,pointsBefore:before,pointsEarned:earnedPoints,pointsRedeemed:pointsToRedeem,pointsDiscount:loyaltyDiscount,pointsBalance:customer.points};
+ }
+}else sale.customer=null;
+sales.unshift(sale);try{localStorage.setItem('cajaExpressSales',JSON.stringify(sales));}catch(e){}cart=[];discount=0;loyaltyDiscount=0;pointsToRedeem=0;if(document.getElementById('redeemPoints'))document.getElementById('redeemPoints').value='';updateLoyaltyDisplay();renderCart();closeModal('posModal');updateStats();document.getElementById('saleNo').textContent='Venta #'+String(saleNumber).padStart(4,'0');document.getElementById('lastName').textContent='¡Venta completada!';document.getElementById('lastCode').textContent='Pago '+(pendingMethod==='debito'?'tarjeta':'efectivo')+' aprobado (simulación)';document.getElementById('lastPrice').textContent=money(pendingAmount);beep(1000,.12);setTimeout(()=>beep(1300,.15),150)}
+function updateStats(){
+ const values={
+  salesCount:sales.length,
+  salesTotal:money(cashTotal+cardTotal),
+  cashTotal:money(cashTotal),
+  cardTotal:money(cardTotal),
+  cashIn:money(cashIn),
+  cardIn:money(cardIn),
+  shiftSales:sales.length
+ };
+ Object.entries(values).forEach(([id,value])=>{
+  const el=document.getElementById(id);
+  if(el)el.textContent=value;
+ });
+}
+function newSale(){if(cart.length&&!confirm('Hay productos en la venta. ¿Iniciar una venta nueva y descartarlos?'))return;cart=[];discount=0;loyaltyDiscount=0;pointsToRedeem=0;document.getElementById('redeemPoints').value='';updateLoyaltyDisplay();renderCart();document.getElementById('lastName').textContent='Esperando producto…';document.getElementById('lastCode').textContent='Escanea un código o selecciónalo del catálogo';document.getElementById('lastPrice').textContent=money(0);beep(550,.08)}
+function openCash(){updateStats();document.getElementById('cashModal').classList.add('show')}
+function closeShift(){if(!confirm('¿Confirmas el cierre de turno simulado?'))return;alert('Turno cerrado. Total vendido: '+money(cashTotal+cardTotal)+'.');closeModal('cashModal')}
+function showHistory(){document.getElementById('historyList').innerHTML=sales.length?sales.slice(0,10).map(s=>`<div style="border-bottom:1px solid #e7ebf1;padding:9px 0"><b>Venta #${String(s.no).padStart(4,'0')} · ${money(s.total)}</b><br><small>${s.date} · ${s.method==='debito'?'Tarjeta':'Efectivo'} · ${s.items.reduce((a,b)=>a+b.qty,0)} artículos</small></div>`).join(''):'<p>No hay ventas registradas.</p>';document.getElementById('historyModal').classList.add('show')}
+function printReceipt(sale=sales[0]){
+ if(!sale){alert('Primero debes completar un pago para emitir la boleta.');return;}
+ const customer=sale.customer||null;
+ const items=(sale.items||[]).map(p=>`<tr><td>${esc(p.name)}<br><small>${p.qty} x ${money(p.price)}</small></td><td class="right">${money(p.qty*p.price)}</td></tr>`).join('');
+ const voucher=customer&&Number(customer.pointsRedeemed)>0?`<section class="receipt voucher"><h1>LIA SUPERMARKET</h1><div class="center"><b>COMPROBANTE DE CANJE DE PUNTOS</b></div><div class="rule"></div>Fecha: ${esc(sale.date)}<br>Venta: #${String(sale.no).padStart(4,'0')}<br>Cliente: ${esc(customer.name)}<br>RUT: ${esc(customer.rut)}<div class="rule"></div><b>Puntos canjeados: ${Number(customer.pointsRedeemed).toLocaleString('es-CL')}</b><br>Descuento obtenido: ${money(customer.pointsDiscount||0)}<br>Saldo anterior: ${Number(customer.pointsBefore||0).toLocaleString('es-CL')} puntos<br>Saldo posterior: ${Number(customer.pointsBalance||0).toLocaleString('es-CL')} puntos<div class="rule"></div><div class="center">Canje registrado correctamente.<br>Gracias por preferir Lía Supermarket.</div></section>`:'';
+ const receipt=`<section class="receipt"><h1>LIA SUPERMARKET</h1><div class="center"><b>BOLETA DE VENTA</b><br>Venta #${String(sale.no).padStart(4,'0')}<br>${esc(sale.date)}</div><div class="rule"></div>${customer?`Cliente: ${esc(customer.name)}<br>RUT: ${esc(customer.rut)}<br>`:'Cliente: Consumidor final<br>'}<div class="rule"></div><table>${items}</table><div class="rule"></div>Subtotal: <span style="float:right">${money(sale.subtotal||sale.total)}</span><br>Descuento: <span style="float:right">${money(sale.manualDiscount||0)}</span><br>Descuento por puntos: <span style="float:right">${money(customer?.pointsDiscount||0)}</span><br><div class="total">TOTAL: <span style="float:right">${money(sale.total)}</span></div><div class="rule"></div>Forma de pago: <b>${sale.method==='debito'?'DÉBITO':'EFECTIVO'}</b><br>${customer?`Puntos acumulados en esta compra: ${Number(customer.pointsEarned||0).toLocaleString('es-CL')}<br>Saldo total de puntos: ${Number(customer.pointsBalance||0).toLocaleString('es-CL')}<br>${Number(customer.pointsRedeemed||0)>0?`Puntos canjeados: ${Number(customer.pointsRedeemed).toLocaleString('es-CL')}<br>`:''}`:'Sin cliente asociado'}<div class="rule"></div><div class="center">¡GRACIAS POR SU COMPRA!<br>LÍA SUPERMARKET</div></section>${voucher}`;
+ document.getElementById('printArea').innerHTML=receipt;window.print();
+}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// --- Mejoras: persistencia local, pantalla cliente y cajón virtual ---
+const originalBeep = beep;
+function beep(freq=880,dur=.09,type='sine'){
+ if(!soundOn)return;
+ try{
+  const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.075,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);
+  o.start();o.stop(c.currentTime+dur);o.onended=()=>c.close();
+ }catch(e){}
+}
+function supermarketSound(kind){
+ if(!soundOn)return;
+ if(kind==='scan'){
+  // Lector de código: clic corto + doble chirrido agudo.
+  beep(520,.035,'square');
+  setTimeout(()=>beep(1450,.065,'sine'),35);
+  setTimeout(()=>beep(1900,.045,'sine'),105);
+ }else if(kind==='success'){
+  beep(880,.09);setTimeout(()=>beep(1175,.12),110);
+ }else if(kind==='coins'){
+  // Tintineo de monedas cayendo en la caja registradora.
+  beep(2100,.075,'triangle');
+  setTimeout(()=>beep(2650,.09,'sine'),65);
+  setTimeout(()=>beep(1850,.11,'triangle'),135);
+  setTimeout(()=>beep(2400,.08,'sine'),205);
+  setTimeout(()=>beep(1550,.13,'triangle'),275);
+  setTimeout(()=>beep(2200,.16,'sine'),355);
+ }else if(kind==='error'){
+  beep(220,.16,'square');
+ }else if(kind==='drawer'){
+  beep(430,.12);setTimeout(()=>beep(310,.16),130);
+ }
+}
+let customerWindow=null;
+function openCustomerScreen(){
+ customerWindow=window.open('','caja_cliente','width=900,height=650');
+ if(!customerWindow){alert('El navegador bloqueó la ventana. Permite ventanas emergentes para abrir la pantalla del cliente.');return}
+ customerWindow.document.open();
+ customerWindow.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pantalla del cliente</title><style>
+ *{box-sizing:border-box}body{margin:0;background:#07172c;color:#fff;font:16px system-ui;min-height:100vh;display:flex;flex-direction:column}
+ header{padding:22px 5%;background:#102b55;display:flex;justify-content:space-between;align-items:center}h1{margin:0;font-size:clamp(22px,3vw,34px)}header span{color:#9dd9ff}
+ main{padding:3vh 5%;display:grid;grid-template-columns:1fr minmax(230px,32%);gap:24px;flex:1}
+ section{background:#10233d;border:1px solid #294362;border-radius:18px;padding:20px;overflow:auto}
+ .row{display:flex;justify-content:space-between;gap:15px;padding:13px 4px;border-bottom:1px solid #294362;font-size:clamp(14px,1.5vw,20px)}
+ .total{font-size:clamp(34px,5vw,60px);font-weight:900;color:#72f0b0}.muted{color:#9db1c8}
+ .welcome{font-size:24px;color:#9db1c8;text-align:center;padding:12vh 10px}
+ footer{text-align:center;padding:14px;color:#9db1c8}
+ @media(max-width:650px){main{grid-template-columns:1fr}.total{font-size:42px}}
+ </style></head><body><header><h1>🛒 SUPERMERCADO</h1><span>CAJA DE AUTOSERVICIO</span></header>
+ <main><section><h2>Detalle de su compra</h2><div id="items" class="welcome">¡Bienvenido! Sus productos aparecerán aquí.</div></section>
+ <section><div class="muted">ARTÍCULOS</div><h2 id="count">0</h2><div class="muted" style="margin-top:35px">TOTAL A PAGAR</div><div id="total" class="total">$0</div><div id="message" style="margin-top:25px;color:#9dd9ff">Esperando productos…</div></section></main>
+ <footer>Gracias por preferirnos · Pantalla de demostración</footer></body></html>`);
+ customerWindow.document.close();syncCustomer();supermarketSound('success');
+}
+function syncCustomer(){
+ const preview=document.getElementById('customerPreview'),totalEl=document.getElementById('customerTotal');
+ if(!preview||!totalEl)return;
+ const count=cart.reduce((s,p)=>s+p.qty,0),total=Math.max(0,cart.reduce((s,p)=>s+p.price*p.qty,0)-discount);
+ preview.textContent=cart.length?cart.map(p=>`${p.name} × ${p.qty}`).join(' · '):'Bienvenido. Sus productos aparecerán aquí.';
+ totalEl.textContent=money(total);
+ if(customerWindow&&!customerWindow.closed){
+  const d=customerWindow.document,items=d.getElementById('items');
+  if(items){items.className=cart.length?'':'welcome';items.innerHTML=cart.length?cart.map(p=>`<div class="row"><span>${esc(p.name)} <span class="muted">× ${p.qty}</span></span><b>${money(p.price*p.qty)}</b></div>`).join(''):'¡Bienvenido! Sus productos aparecerán aquí.';}
+  d.getElementById('total').textContent=money(total);d.getElementById('count').textContent=count;
+  d.getElementById('message').textContent=cart.length?'Revise sus productos antes de pagar.':'Esperando productos…';
+ }
+}
+function openDrawer(){
+ document.getElementById('drawerMessage').textContent='Cajón abierto · Apertura virtual registrada.';
+ document.getElementById('drawerFund').textContent=money(50000+cashIn);
+ document.getElementById('drawerModal').classList.add('show');supermarketSound('drawer');
+}
+const oldRenderCart=renderCart;
+renderCart=function(){oldRenderCart();syncCustomer();};
+const oldAddToCart=addToCart;
+addToCart=function(p){oldAddToCart(p);};
+const oldCompletePayment=completePayment;
+completePayment=function(){
+ const completedBefore=sales.length;
+ oldCompletePayment();
+ if(sales.length>completedBefore){
+  supermarketSound('coins');
+ }
+ if(customerWindow&&!customerWindow.closed && sales.length>completedBefore){
+  const d=customerWindow.document;d.getElementById('items').innerHTML='<div class="welcome">¡Gracias por su compra!<br><span class="muted">Pago aprobado · Boleta simulada</span></div>';
+  d.getElementById('message').textContent='Compra finalizada. ¡Que tenga un buen día!';
+ }
+};
+const oldNewSale=newSale;
+newSale=function(){oldNewSale();if(customerWindow&&!customerWindow.closed){customerWindow.document.getElementById('message').textContent='Esperando su compra…';syncCustomer();}};
+const oldAddProduct=addProduct;
+addProduct=function(){oldAddProduct();persistData();};
+function persistData(){
+ try{localStorage.setItem('cajaExpressProducts',JSON.stringify(products));localStorage.setItem('cajaExpressSales',JSON.stringify(sales));}catch(e){}
+}
+try{
+ const savedProducts=JSON.parse(localStorage.getItem('cajaExpressProducts')||'null');
+ if(Array.isArray(savedProducts)&&savedProducts.length)products=savedProducts;
+ const savedSales=JSON.parse(localStorage.getItem('cajaExpressSales')||'[]');
+ if(Array.isArray(savedSales)){sales=savedSales;cashTotal=sales.filter(s=>s.method==='efectivo').reduce((a,s)=>a+s.total,0);cardTotal=sales.filter(s=>s.method==='debito').reduce((a,s)=>a+s.total,0);}
+}catch(e){}
+const baseComplete=completePayment;
+completePayment=function(){baseComplete();persistData();};
+const baseRenderProducts=renderProducts;
+renderProducts=function(){baseRenderProducts();};
+document.addEventListener('keydown',e=>{
+ if(e.key==='F2'){e.preventDefault();document.getElementById('barcode').focus()}
+ if(e.key==='F4'){e.preventDefault();openCustomerScreen()}
+ if(e.key==='F8'){e.preventDefault();openDrawer()}
+});
+
+
+// Lector de códigos de barras mediante cámara: sirve tanto para venta como para crear productos.
+let cameraStream=null;
+let cameraDetector=null;
+let cameraActive=false;
+let cameraFacing='environment';
+let cameraFrameId=null;
+let cameraBusy=false;
+let cameraTarget='sale';
+async function startCameraScanner(target='sale'){
+ cameraTarget=target;
+ const modal=document.getElementById('cameraModal');
+ const status=document.getElementById('cameraStatus');
+ const video=document.getElementById('cameraVideo');
+
+ if(!window.isSecureContext){
+  alert('El navegador está bloqueando la cámara porque la aplicación no está abierta en un contexto seguro.\\n\\nSolución: abre Caja Express desde una dirección HTTPS (por ejemplo, publicada en un hosting seguro) o desde localhost. No abras el archivo directamente desde Descargas o file://.');
+  return;
+ }
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  alert('Este navegador no ofrece acceso a la cámara. Actualiza Chrome y abre la aplicación mediante HTTPS. Revisa también los permisos del sitio.');
+  return;
+ }
+ if(!('BarcodeDetector' in window)){
+  alert('La cámara está disponible, pero este navegador no incorpora lector BarcodeDetector. Prueba con Chrome actualizado en Android. Para crear productos puedes usar un lector USB/Bluetooth o escribir el código.');
+  return;
+ }
+ try{
+  const supported=await BarcodeDetector.getSupportedFormats();
+  const wanted=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar'];
+  const formats=wanted.filter(f=>supported.includes(f));
+  if(!formats.length)throw new Error('Este navegador no admite formatos de códigos de barras compatibles.');
+  cameraDetector=new BarcodeDetector({formats});
+  modal.classList.add('show');
+  status.textContent='Solicitando permiso para usar la cámara…';
+  try{
+   cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}}});
+  }catch(firstError){
+   // Respaldo para teléfonos/navegadores que no aceptan constraints avanzadas.
+   cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+  }
+  video.srcObject=cameraStream;
+  await video.play();
+  cameraActive=true;cameraBusy=false;
+  status.textContent=target==='product'?'Apunta al código del producto para completar el campo Código de barras.':'Cámara activa. Centra el código de barras en el recuadro.';
+  scanCameraFrame();
+ }catch(err){
+  stopCameraScanner();
+  let message='No se pudo iniciar la cámara.';
+  if(err&&err.name==='NotAllowedError')message='Permiso de cámara denegado. En Chrome Android: toca el candado/ajustes del sitio junto a la dirección → Permisos → Cámara → Permitir. Comprueba también los permisos de Chrome en Ajustes del teléfono.';
+  else if(err&&err.name==='NotFoundError')message='No se encontró una cámara disponible en este dispositivo.';
+  else if(err&&err.name==='NotReadableError')message='La cámara está ocupada por otra aplicación. Cierra Cámara, WhatsApp u otra app que la esté usando e inténtalo de nuevo.';
+  else if(err&&err.name==='OverconstrainedError')message='La cámara no admite la configuración solicitada. Vuelve a intentar o cambia de cámara.';
+  else if(err&&err.message)message=err.message;
+  alert(message);
+ }
+}
+async function scanCameraFrame(){
+ if(!cameraActive||cameraBusy)return;
+ const video=document.getElementById('cameraVideo');
+ if(video&&video.readyState>=2){
+  try{
+   const found=await cameraDetector.detect(video);
+   if(found&&found.length&&found[0].rawValue){
+    cameraBusy=true;
+    const code=found[0].rawValue.trim();
+    if(cameraTarget==='product'){
+     document.getElementById('pCode').value=code;
+     document.getElementById('cameraStatus').textContent='Código capturado: '+code;
+     beep(1550,.08);
+     stopCameraScanner();
+     document.getElementById('pPrice').focus();
+    }else{
+     document.getElementById('barcode').value=code;
+     document.getElementById('cameraStatus').textContent='Código detectado: '+code;
+     beep(1550,.08);
+     stopCameraScanner();
+     scanProduct();
+    }
+    return;
+   }
+  }catch(e){/* Continúa intentando mientras la cámara esté activa. */}
+ }
+ if(cameraActive)cameraFrameId=requestAnimationFrame(scanCameraFrame);
+}
+function stopCameraScanner(){
+ cameraActive=false;cameraBusy=false;
+ if(cameraFrameId)cancelAnimationFrame(cameraFrameId);
+ cameraFrameId=null;
+ if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;}
+ const video=document.getElementById('cameraVideo');
+ if(video){video.pause();video.srcObject=null;}
+ const modal=document.getElementById('cameraModal');
+ if(modal)modal.classList.remove('show');
+}
+async function switchCamera(){
+ const target=cameraTarget;
+ cameraFacing=cameraFacing==='environment'?'user':'environment';
+ stopCameraScanner();
+ await startCameraScanner(target);
+}
+
+// Clientes y almacenamiento persistente en este navegador.
+let customers=[];
+let activeCustomer=null;
+const POINTS_PER_UNIT=100;
+const POINTS_PER_REDEMPTION_CLP=2; // 50 puntos = $100
+let loyaltyDiscount=0;
+let pointsToRedeem=0;
+function normalizeRut(rut){return String(rut||'').toUpperCase().replace(/[^0-9K]/g,'');}
+function addCustomer(){
+ const name=document.getElementById('cName').value.trim();
+ const rut=document.getElementById('cRut').value.trim();
+ const phone=document.getElementById('cPhone').value.trim();
+ if(!name||!rut){alert('Ingresa nombre y RUT del cliente.');return;}
+ const key=normalizeRut(rut);
+ if(key.length<8){alert('Revisa el RUT ingresado.');return;}
+ const existing=customers.find(c=>normalizeRut(c.rut)===key);
+ if(existing){alert('Ya existe un cliente con ese RUT.');return;}
+ customers.push({name,rut,phone,points:0,pointsHistory:[]});
+ saveCustomers();
+ ['cName','cRut','cPhone'].forEach(id=>document.getElementById(id).value='');
+ renderCustomers();refreshCustomerOptions();beep(1000,.1);
+}
+function saveCustomers(){
+ try{localStorage.setItem('cajaExpressCustomers',JSON.stringify(customers));}catch(e){}
+}
+function refreshCustomerOptions(){
+ const dl=document.getElementById('customerRutList');
+ if(dl)dl.innerHTML=customers.map(c=>`<option value="${esc(c.rut)}">${esc(c.name)}</option>`).join('');
+ const count=document.getElementById('customerCount');if(count)count.textContent=customers.length+' registrados';
+}
+function selectCustomerByRut(){
+ const rut=document.getElementById('saleRut').value;
+ const c=customers.find(x=>normalizeRut(x.rut)===normalizeRut(rut));
+ activeCustomer=c||null;
+ loyaltyDiscount=0;pointsToRedeem=0;
+ const input=document.getElementById('redeemPoints');if(input)input.value='';
+ document.getElementById('customerCurrent').textContent=c?`👤 Cliente: ${c.name} · ${c.rut}`:'👤 Venta sin cliente asociado';
+ updateLoyaltyDisplay();
+ renderCart();
+ if(c)beep(760,.07);
+}
+function updateLoyaltyDisplay(){
+ const el=document.getElementById('loyaltyBalance'),msg=document.getElementById('loyaltyMessage');
+ if(!el||!msg)return;
+ if(!activeCustomer){el.textContent='Selecciona un cliente para ver sus puntos.';msg.textContent='Acumula 100 puntos por cada unidad comprada. 50 puntos equivalen a $100.';return;}
+ const pts=Number(activeCustomer.points||0);
+ el.textContent=`${activeCustomer.name}: ${pts.toLocaleString('es-CL')} puntos disponibles · equivalen a ${money(pts*POINTS_PER_REDEMPTION_CLP)}`;
+ msg.textContent=pointsToRedeem?`Canje aplicado: ${pointsToRedeem} puntos = ${money(loyaltyDiscount)} de descuento.`:'100 puntos por unidad comprada. 50 puntos = $100 de descuento.';
+}
+function applyPointsRedemption(){
+ if(!activeCustomer){alert('Selecciona un cliente por RUT antes de canjear puntos.');return;}
+ const available=Number(activeCustomer.points||0);
+ const requested=Math.floor(Number(document.getElementById('redeemPoints').value)||0);
+ if(requested<=0){alert('Ingresa una cantidad válida de puntos.');return;}
+ if(requested>available){alert(`El cliente solo tiene ${available} puntos disponibles.`);return;}
+ const cartSubtotal=cart.reduce((a,p)=>a+p.price*p.qty,0);
+ const maxDiscount=Math.max(0,cartSubtotal-discount);
+ const usable=Math.min(requested,Math.floor(maxDiscount/POINTS_PER_REDEMPTION_CLP));
+ if(usable<=0){alert('No hay saldo suficiente en esta venta para aplicar el canje.');return;}
+ pointsToRedeem=usable;
+ loyaltyDiscount=usable*POINTS_PER_REDEMPTION_CLP;
+ document.getElementById('redeemPoints').value=usable;
+ updateLoyaltyDisplay();renderCart();beep(980,.1);
+ if(usable<requested)alert(`Se aplicaron ${usable} puntos para no superar el total de la compra.`);
+}
+function cancelPointsRedemption(){
+ pointsToRedeem=0;loyaltyDiscount=0;
+ const input=document.getElementById('redeemPoints');if(input)input.value='';
+ updateLoyaltyDisplay();renderCart();
+}
+function chooseCustomer(rut){
+ document.getElementById('saleRut').value=rut;selectCustomerByRut();
+}
+function renderCustomers(){
+ const q=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+ const list=document.getElementById('customerList');if(!list)return;
+ const filtered=customers.filter(c=>(c.name+' '+c.rut+' '+c.phone).toLowerCase().includes(q));
+ list.innerHTML=filtered.length?filtered.map(c=>`<div class="customer-entry"><span><b>${esc(c.name)}</b><br><small>${esc(c.rut)} ${c.phone?'· '+esc(c.phone):''} · ⭐ ${Number(c.points)||0} pts</small></span><button onclick="chooseCustomer('${esc(c.rut)}')">Usar</button></div>`).join(''):'<small style="color:#697586">No hay clientes registrados.</small>';
+}
+function loadSavedData(){
+ try{
+  const p=JSON.parse(localStorage.getItem('cajaExpressProducts')||'null');
+  if(Array.isArray(p)&&p.length)products=p;
+  const c=JSON.parse(localStorage.getItem('cajaExpressCustomers')||'[]');
+  if(Array.isArray(c)){customers=c.map(x=>({...x,points:Number(x.points)||0,pointsHistory:Array.isArray(x.pointsHistory)?x.pointsHistory:[]}));}
+  const s=JSON.parse(localStorage.getItem('cajaExpressSales')||'[]');
+  if(Array.isArray(s)){
+   sales=s;
+   cashTotal=s.filter(x=>x.method==='efectivo').reduce((a,x)=>a+x.total,0);
+   cardTotal=s.filter(x=>x.method==='debito').reduce((a,x)=>a+x.total,0);
+  }
+ }catch(e){console.warn('No se pudieron recuperar los datos guardados',e);}
+}
+function exportBackup(){
+ const data={products,customers,sales,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo_caja_express.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function importBackup(file){
+ if(!file){alert('Selecciona un archivo de respaldo JSON.');return;}
+ const reader=new FileReader();
+ reader.onerror=()=>alert('No se pudo leer el archivo. Vuelve a seleccionarlo.');
+ reader.onload=()=>{
+  try{
+   let raw=String(reader.result||'').replace(/^\uFEFF/,'').trim();
+   if(!raw.startsWith('{')&&!raw.startsWith('[')){
+    throw new Error('El archivo seleccionado no parece ser un respaldo JSON. Usa el archivo respaldo_caja_express.json, no el HTML de la aplicación.');
+   }
+   const parsed=JSON.parse(raw);
+   const d=Array.isArray(parsed)?{products:parsed,customers:[],sales:[]}:((parsed.backup&&typeof parsed.backup==='object')?parsed.backup:((parsed.data&&typeof parsed.data==='object')?parsed.data:parsed));
+   const incomingProducts=d.products||d.productos||d.catalogo;
+   const incomingCustomers=d.customers||d.clientes||d.clients||[];
+   const incomingSales=d.sales||d.ventas||[];
+   if(!Array.isArray(incomingProducts))throw new Error('No se encontró la lista de productos. Exporta el respaldo desde Caja Express.');
+   if(!Array.isArray(incomingCustomers)||!Array.isArray(incomingSales))throw new Error('La estructura de clientes o ventas no es correcta.');
+   const cleanProducts=incomingProducts.map((x,i)=>{
+    const name=String(x.name??x.nombre??x.title??'').trim();
+    const code=String(x.code??x.codigo??x.barcode??('IMPORT-'+(i+1))).trim();
+    const price=Number(x.price??x.precio??x.amount);
+    if(!name||!Number.isFinite(price)||price<0)throw new Error('Hay un producto sin nombre o con precio inválido (fila '+(i+1)+').');
+    return {code,name,price,cat:String(x.cat??x.category??x.categoria??'Otros')};
+   });
+   const cleanCustomers=incomingCustomers.map((x,i)=>{
+    const name=String(x.name??x.nombre??'').trim();
+    const rut=String(x.rut??x.RUT??'').trim();
+    if(!name||!rut)throw new Error('Hay un cliente sin nombre o RUT (fila '+(i+1)+').');
+    return {...x,name,rut,phone:String(x.phone??x.telefono??''),points:Math.max(0,Number(x.points??x.puntos)||0),pointsHistory:Array.isArray(x.pointsHistory)?x.pointsHistory:(Array.isArray(x.historialPuntos)?x.historialPuntos:[])};
+   });
+   const cleanSales=incomingSales.filter(x=>x&&typeof x==='object');
+   // Guardar primero; solo reemplazar los datos en memoria si el almacenamiento funciona.
+   localStorage.setItem('cajaExpressProducts',JSON.stringify(cleanProducts));
+   localStorage.setItem('cajaExpressCustomers',JSON.stringify(cleanCustomers));
+   localStorage.setItem('cajaExpressSales',JSON.stringify(cleanSales));
+   products=cleanProducts;customers=cleanCustomers;sales=cleanSales;
+   cashTotal=sales.filter(x=>x.method==='efectivo'||x.method==='cash').reduce((a,x)=>a+(Number(x.total)||0),0);
+   cardTotal=sales.filter(x=>x.method==='debito'||x.method==='card').reduce((a,x)=>a+(Number(x.total)||0),0);
+   renderProducts();renderCustomers();refreshCustomerOptions();updateLoyaltyDisplay();updateStats();renderCart();
+   alert('Respaldo importado correctamente.\\nProductos: '+products.length+'\\nClientes: '+customers.length+'\\nVentas: '+sales.length);
+  }catch(e){
+   alert('No se pudo importar el archivo.\\n'+(e&&e.message?e.message:'Verifica que sea un respaldo JSON válido.'));
+  }
+ };
+ reader.readAsText(file);
+}
+
+loadSavedData();
+renderProducts();renderCart();updateStats();
+</script>
+<footer class="no-print">Simulador educativo: pagos y cajón virtuales. Los datos se guardan en este navegador y dispositivo. Para trasladarlos a otro equipo, exporta un respaldo JSON.</footer>
+</body></html>
