@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulador de Caja · Supermercado</title>
+<title>LIA SUPERMARKET</title>
 <style>
 :root{--bg:#eef2f7;--panel:#fff;--ink:#172033;--muted:#697586;--blue:#175cd3;--blue2:#0b4ab3;--green:#16834a;--red:#c43232;--line:#dce3ed;--dark:#111827}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial}
@@ -50,10 +50,10 @@ footer{text-align:center;color:#7a8698;font-size:12px;padding:8px 15px 20px}
  .receipt h1{font:bold 17px/1.2 monospace!important;text-align:center;margin:0 0 2mm!important;color:#000!important}
  .receipt .center{text-align:center}.receipt .rule{border-top:1px dashed #000;margin:2mm 0}.receipt table{width:100%;min-width:0;border-collapse:collapse;font:10px monospace}.receipt td{padding:1mm 0;border:0;vertical-align:top}.receipt .right{text-align:right}.receipt .total{font-weight:bold;font-size:14px}.receipt .voucher{page-break-before:always;break-before:page}
 }
-.brand{display:flex;align-items:center;gap:10px}.brand img{width:46px;height:46px;object-fit:contain;background:white;border-radius:9px;padding:3px}.header-actions{display:flex;gap:7px;flex-wrap:wrap}.management-screen{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:12px}.management-screen.show{display:block}.management-header{max-width:900px;margin:0 auto 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.management-header h2{margin:0;font-size:19px}.management-content{max-width:900px;margin:0 auto 30px}.management-page{display:none}.management-page.active{display:block}.logo-preview{min-height:145px;border:2px dashed #cbd5e1;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:12px 0;background:#f8fafc;color:#697586}.logo-preview img{max-width:100%;max-height:220px;object-fit:contain}html,body{width:100%;min-height:100%;overflow-x:hidden}main{width:100%;grid-template-columns:minmax(0,1.55fr) minmax(250px,.85fr)}@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.rightcol{display:grid;grid-template-columns:1fr}.rightcol .panel:first-child{grid-column:auto}}@media(max-width:560px){header{align-items:flex-start;flex-direction:column;padding:12px}.header-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.header-actions button{font-size:12px;padding:9px 4px}.brand img{width:40px;height:40px}main{padding:8px;gap:10px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.management-screen{padding:9px}.management-header h2{font-size:17px}}</style>
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:46px;height:46px;object-fit:contain;background:white;border-radius:9px;padding:3px}.header-actions{display:flex;gap:7px;flex-wrap:wrap}.management-screen{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:12px}.management-screen.show{display:block}.management-header{max-width:900px;margin:0 auto 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.management-header h2{margin:0;font-size:19px}.management-content{max-width:900px;margin:0 auto 30px}.management-page{display:none}.management-page.active{display:block}.logo-preview{min-height:145px;border:2px dashed #cbd5e1;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:12px 0;background:#f8fafc;color:#697586}.logo-preview img{max-width:100%;max-height:220px;object-fit:contain}html,body{width:100%;min-height:100%;overflow-x:hidden}main{width:100%;grid-template-columns:minmax(0,1.55fr) minmax(250px,.85fr)}@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.rightcol{display:grid;grid-template-columns:1fr}.rightcol .panel:first-child{grid-column:auto}}@media(max-width:560px){header{align-items:flex-start;flex-direction:column;padding:12px}.header-actions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.header-actions button{font-size:12px;padding:9px 4px}.brand img{width:40px;height:40px}main{padding:8px;gap:10px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.management-screen{padding:9px}.management-header h2{font-size:17px}}#splashScreen{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 38%,#79009b,#300044 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:34px;transition:opacity .35s}.splash-mark{text-align:center}.splash-cart{font-size:clamp(72px,22vw,130px);filter:drop-shadow(0 5px 0 #f40a91)}.splash-lia{font-size:clamp(68px,20vw,112px);font-weight:1000;letter-spacing:3px;text-shadow:0 4px 0 #e90083}.splash-ribbon{background:#f20b91;border:4px solid white;border-radius:18px;padding:8px 24px;font-weight:900;letter-spacing:3px;font-size:clamp(18px,5vw,27px)}.splash-loading{width:min(80%,330px);text-align:center;font-weight:700}.splash-track{height:6px;background:#ffffff55;border-radius:8px;margin-top:13px;overflow:hidden}.splash-track span{display:block;width:40%;height:100%;background:#ff269e;border-radius:8px;animation:splashload 1.2s ease-in-out infinite alternate}@keyframes splashload{to{width:100%}}</style>
 </head>
-<body>
-<header><div class="brand"><img id="businessLogo" alt="Logo del negocio" hidden><div><h1>🛒 Caja Express</h1><small>Terminal de supermercado · Modo práctica</small></div></div><div class="header-actions"><button onclick="openManagement('customers')">👥 Clientes</button><button onclick="openManagement('products')">📦 Productos</button><button onclick="openManagement('logo')">🖼️ Logo</button></div></header>
+<body><div id="splashScreen"><div class="splash-mark"><div class="splash-cart">🛒</div><div class="splash-lia">LIA</div><div class="splash-ribbon">SUPERMARKET</div></div><div class="splash-loading">Cargando LIA SUPERMARKET…<div class="splash-track"><span></span></div></div></div>
+<header><div class="brand"><img id="businessLogo" alt="Logo del negocio" hidden><div><h1>🛒 LIA SUPERMARKET</h1><small>Terminal de supermercado</small></div></div><div class="header-actions"><button onclick="openManagement('customers')">👥 Clientes</button><button onclick="openManagement('products')">🛒 Productos</button><button onclick="openManagement('logo')">🏪 Local</button></div></header>
 <main class="no-print">
  <section class="panel">
   <div class="panel-head"><h2>🧾 Punto de venta</h2><span id="saleNo" style="font-size:12px;color:#697586">Venta #0001</span></div>
@@ -82,12 +82,7 @@ footer{text-align:center;color:#7a8698;font-size:12px;padding:8px 15px 20px}
    </div>
    <div class="display"><div><div class="hint">ÚLTIMO PRODUCTO</div><div class="itemname" id="lastName">Esperando producto…</div><div class="hint" id="lastCode">Escanea un código o selecciónalo del catálogo</div></div><div class="price" id="lastPrice">$0</div></div>
   </div>
-  <div class="pad" style="padding-top:0">
-   <div style="border:1px solid #cbd8e8;border-radius:11px;padding:10px 12px;background:linear-gradient(120deg,#f5f9ff,#eef5ff);display:flex;justify-content:space-between;gap:10px;align-items:center">
-    <div><b style="font-size:13px">🖥️ Vista del cliente</b><div id="customerPreview" style="font-size:12px;color:#697586">Bienvenido. Sus productos aparecerán aquí.</div></div>
-    <div style="text-align:right;white-space:nowrap"><small style="color:#697586">TOTAL</small><div id="customerTotal" style="font-size:20px;font-weight:850;color:#175cd3">$0</div></div>
-   </div>
-  </div>
+  
   <div class="table-wrap">
    <table><thead><tr><th>Producto</th><th>Precio</th><th>Cant.</th><th class="num">Subtotal</th><th></th></tr></thead><tbody id="cartBody"><tr><td colspan="5" class="empty">La venta está vacía. Agrega productos.</td></tr></tbody></table>
   </div>
@@ -101,12 +96,12 @@ footer{text-align:center;color:#7a8698;font-size:12px;padding:8px 15px 20px}
    <div class="actions">
     <button class="success" onclick="openPOS('debito')">💳 Pagar con tarjeta</button>
     <button class="primary" onclick="openPOS('efectivo')">💵 Pago efectivo</button>
-    <button onclick="applyDiscount()">％ Descuento</button>
+    
     <button onclick="printReceipt()">🖨️ Imprimir última boleta</button>
     <button class="danger" onclick="clearCart()">Vaciar venta</button>
     <button class="dark" onclick="openCash()">🧮 Caja / turno</button>
-    <button onclick="openCustomerScreen()">🖥️ Pantalla cliente</button>
-    <button onclick="openDrawer()">🗄️ Abrir cajón</button>
+    
+    
     <button onclick="toggleSound()" id="soundBtn">🔊 Sonido activado</button>
     <button onclick="newSale()">Nueva venta</button>
    </div>
@@ -164,7 +159,7 @@ let cart=[],discount=0,soundOn=true,saleNumber=1,sales=[],cashTotal=0,cardTotal=
 function beep(freq=880,dur=.09,type='sine'){if(!soundOn)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);o.onended=()=>c.close()}catch(e){}}
 function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊 Sonido activado':'🔇 Sonido desactivado';if(soundOn)beep()}
 function scanByCode(code){document.getElementById('barcode').value=code;scanProduct()}
-function scanProduct(){let q=document.getElementById('barcode').value.trim().toLowerCase();if(!q)return;let p=products.find(x=>x.code.toLowerCase()===q)||products.find(x=>x.name.toLowerCase().includes(q));if(!p){beep(180,.2,'square');alert('Producto no encontrado. Puedes crearlo en el catálogo.');return}addToCart(p);document.getElementById('barcode').value='';}
+function scanProduct(){let q=document.getElementById('barcode').value.trim().toLowerCase();if(!q)return;let p=products.find(x=>x.code.toLowerCase()===q)||products.find(x=>x.name.toLowerCase().includes(q));if(!p){beep(180,.2,'square');if(confirm('Este código no existe. ¿Deseas crearlo ahora?')){openManagement('products');document.getElementById('pCode').value=document.getElementById('barcode').value.trim();document.getElementById('pName').focus();}return}addToCart(p);document.getElementById('barcode').value='';}
 document.getElementById('barcode').addEventListener('keydown',e=>{if(e.key==='Enter')scanProduct()});
 function addToCart(p){let item=cart.find(x=>x.code===p.code);if(item)item.qty++;else cart.push({...p,qty:1});document.getElementById('lastName').textContent=p.name;document.getElementById('lastCode').textContent='Código: '+p.code;document.getElementById('lastPrice').textContent=money(p.price);supermarketSound('scan');renderCart()}
 function renderCart(){let body=document.getElementById('cartBody');if(!cart.length){body.innerHTML='<tr><td colspan="5" class="empty">La venta está vacía. Agrega productos.</td></tr>'}else body.innerHTML=cart.map((p,i)=>`<tr><td><b>${esc(p.name)}</b><br><small style="color:#8994a5">${esc(p.code)}</small></td><td>${money(p.price)}</td><td><div class="qty"><button onclick="changeQty(${i},-1)">−</button><b>${p.qty}</b><button onclick="changeQty(${i},1)">+</button></div></td><td class="num"><b>${money(p.price*p.qty)}</b></td><td><button class="small danger" onclick="removeItem(${i})">✕</button></td></tr>`).join('');let sub=cart.reduce((s,p)=>s+p.price*p.qty,0),total=Math.max(0,sub-discount-loyaltyDiscount);document.getElementById('units').textContent=cart.reduce((s,p)=>s+p.qty,0);document.getElementById('subtotal').textContent=money(sub);document.getElementById('discountLabel').textContent=money(discount+loyaltyDiscount);document.getElementById('total').textContent=money(total)}
@@ -357,10 +352,7 @@ async function startCameraScanner(target='sale'){
   alert('Este navegador no ofrece acceso a la cámara. Actualiza Chrome y abre la aplicación mediante HTTPS. Revisa también los permisos del sitio.');
   return;
  }
- if(!('BarcodeDetector' in window)){
-  alert('La cámara está disponible, pero este navegador no incorpora lector BarcodeDetector. Prueba con Chrome actualizado en Android. Para crear productos puedes usar un lector USB/Bluetooth o escribir el código.');
-  return;
- }
+ if(!('BarcodeDetector' in window)){if(window.CajaNative&&window.CajaNative.scanBarcode){window.CajaNative.scanBarcode();return;}alert('El lector de cámara no está disponible.');return;}
  try{
   const supported=await BarcodeDetector.getSupportedFormats();
   const wanted=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar'];
@@ -456,7 +448,7 @@ function addCustomer(){
  customers.push({name,rut,phone,points:0,pointsHistory:[]});
  saveCustomers();
  ['cName','cRut','cPhone'].forEach(id=>document.getElementById(id).value='');
- renderCustomers();refreshCustomerOptions();beep(1000,.1);
+ renderCustomers();refreshCustomerOptions();beep(1000,.1);if(document.getElementById('saleRut')){document.getElementById('saleRut').value=rut;selectCustomerByRut();}closeManagement();alert('Cliente guardado correctamente en este dispositivo.');
 }
 function saveCustomers(){
  try{localStorage.setItem('cajaExpressCustomers',JSON.stringify(customers));}catch(e){}
@@ -475,7 +467,7 @@ function selectCustomerByRut(){
  document.getElementById('customerCurrent').textContent=c?`👤 Cliente: ${c.name} · ${c.rut}`:'👤 Venta sin cliente asociado';
  updateLoyaltyDisplay();
  renderCart();
- if(c)beep(760,.07);
+ if(c)beep(760,.07);else if(rut.trim().length>=8&&!window.customerCreatePrompt){window.customerCreatePrompt=true;if(confirm('El RUT no está registrado. ¿Deseas crear este cliente?')){openManagement('customers');document.getElementById('cRut').value=rut;document.getElementById('cName').focus();}window.customerCreatePrompt=false;}
 }
 function updateLoyaltyDisplay(){
  const el=document.getElementById('loyaltyBalance'),msg=document.getElementById('loyaltyMessage');
