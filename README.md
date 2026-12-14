@@ -1,17 +1,18 @@
-# Caja Express Android
+# Caja Express — Android independiente
 
-Aplicación Android de caja de supermercado basada en el simulador HTML.
+Aplicación Android nativa con el simulador incluido como recurso local. Se ejecuta en una pantalla propia dentro de la app; no abre Chrome ni depende de una página web externa para iniciar.
 
 ## Compilar APK
-Este repositorio incluye el proyecto Android comprimido en partes. GitHub Actions reconstruye el ZIP y compila el APK de depuración automáticamente.
+1. En GitHub abre **Actions**.
+2. Selecciona **Build Caja Express APK** y ejecuta **Run workflow**, o espera a que termine la ejecución del push.
+3. Descarga el artefacto **CajaExpress-debug-apk**.
 
-1. Abre la pestaña **Actions**.
-2. Ejecuta **Build Caja Express APK** con **Run workflow** (también se ejecuta al hacer push).
-3. Al terminar, abre la ejecución y descarga el artefacto **CajaExpress-debug-apk**.
+Ruta del APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-El APK se encuentra en `app/build/outputs/apk/debug/app-debug.apk`.
+## Características
+- HTML incluido dentro del APK y cargado desde el origen local seguro de AndroidX WebKit.
+- JavaScript y almacenamiento local habilitados para conservar productos, clientes y ventas en el dispositivo.
+- Permiso de cámara solicitado al usar el escáner.
+- Impresión mediante el servicio de impresión de Android.
 
-## Datos y permisos
-Productos, clientes, puntos y ventas se guardan localmente en el WebView de la app. Exporta periódicamente el respaldo JSON. La cámara se solicita desde Android y el lector usa Google Code Scanner.
-
-**Nota:** el APK de depuración no está firmado para publicación en Play Store.
+La primera compilación genera un APK de depuración, no firmado para publicación en Google Play.
