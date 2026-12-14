@@ -498,7 +498,7 @@ let loyaltyDiscount=0;
 let pointsToRedeem=0;
 function validateRut(value){
  const rut=String(value||'').trim().toUpperCase();
- if(!/^\d{1,2}(?:\.\d{3}){2}-[0-9K]$/.test(rut))return false;
+ if(!/^(?:\d{7,8}|\d{1,2}(?:\.\d{3}){2})-[0-9K]$/.test(rut))return false;
  const clean=rut.replace(/[.\-]/g,'');const body=clean.slice(0,-1);const dv=clean.slice(-1);
  let sum=0,mult=2;for(let i=body.length-1;i>=0;i--){sum+=Number(body[i])*mult;mult=mult===7?2:mult+1;}
  const result=11-(sum%11);const expected=result===11?'0':result===10?'K':String(result);
