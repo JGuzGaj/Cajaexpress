@@ -3,6 +3,9 @@ package cl.cajaexpress.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.content.ActivityNotFoundException;
 import android.print.PrintManager;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintAttributes;
@@ -70,6 +73,20 @@ public class MainActivity extends Activity {
                         .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                         .build();
                     printManager.print("Boleta LIA SUPERMARKET", adapter, attributes);
+                });
+            }
+            @JavascriptInterface public void printRawBt(String receiptText) {
+                runOnUiThread(() -> {
+                    try {
+                        String encoded = Uri.encode(receiptText);
+                        Uri uri = Uri.parse("intent:" + encoded + "#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;");
+                        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+                        startActivity(intent);
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(MainActivity.this, "No está instalada RawBT. Instálala y configura la LX-D02.", Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "No se pudo enviar la boleta a RawBT: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
                 });
             }
         }, "CajaNative");
