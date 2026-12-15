@@ -307,13 +307,13 @@ function buildRawBtReceiptText(sale){
  return out.join('\n');
 }
 function printCurrentReceipt(){
- const sale=window.lastReceiptSale;
- if(!sale){alert('No hay una boleta preparada para imprimir.');return;}
- if(window.CajaNative&&typeof window.CajaNative.printRawBt==='function'){
-  window.CajaNative.printRawBt(buildRawBtReceiptText(sale));
- }else if(typeof window.print==='function'){
-  window.print();
- }else alert('La impresión no está disponible en este dispositivo.');
+ const area=document.getElementById('printArea');
+ if(!area||!area.innerHTML.trim()){alert('No hay una boleta preparada para imprimir.');return;}
+ if(window.CajaNative&&typeof window.CajaNative.shareReceiptImage==='function'){
+  window.CajaNative.shareReceiptImage(area.innerHTML);
+ }else{
+  alert('Esta función requiere la aplicación Android LIA SUPERMARKET.');
+ }
 }
 
 function closeModal(id){document.getElementById(id).classList.remove('show')}
