@@ -258,6 +258,7 @@ function openCash(){updateStats();document.getElementById('cashModal').classList
 function closeShift(){if(!confirm('¿Confirmas el cierre de turno simulado?'))return;alert('Turno cerrado. Total vendido: '+money(cashTotal+cardTotal)+'.');closeModal('cashModal')}
 function showHistory(){document.getElementById('historyList').innerHTML=sales.length?sales.slice(0,10).map(s=>`<div style="border-bottom:1px solid #e7ebf1;padding:9px 0"><b>Venta #${String(s.no).padStart(4,'0')} · ${money(s.total)}</b><br><small>${s.date} · ${s.method==='debito'?'Tarjeta':'Efectivo'} · ${s.items.reduce((a,b)=>a+b.qty,0)} artículos</small></div>`).join(''):'<p>No hay ventas registradas.</p>';document.getElementById('historyModal').classList.add('show')}
 function printReceipt(sale=sales[0]){
+ window.lastReceiptSale=sale;
  if(!sale){alert('Primero debes completar un pago para emitir la boleta.');return;}
  const customer=sale.customer||null;
  const dateText=esc(sale.date||new Date().toLocaleString('es-CL'));
@@ -278,16 +279,41 @@ function printReceipt(sale=sales[0]){
  document.getElementById('receiptPreview').innerHTML=receipt;
  document.getElementById('receiptModal').classList.add('show');
 }
+function buildRawBtReceiptText(sale){
+ const out=[];
+ const line='--------------------------------';
+ out.push('          LIA SUPERMARKET','       BOLETA DE VENTA',line);
+ out.push('Venta N° '+String(sale.no).padStart(4,'0'));
+ out.push(String(sale.date||new Date().toLocaleString('es-CL')));
+ out.push(line,'CLIENTE');
+ if(sale.customer){out.push(String(sale.customer.name||''),'RUT: '+String(sale.customer.rut||''));}
+ else out.push('Consumidor final');
+ out.push(line,'PRODUCTO              TOTAL');
+ (sale.items||[]).forEach(p=>{
+  const name=String(p.name||'Producto').slice(0,20);
+  const qty=Number(p.qty)||1;
+  out.push(name,' '+qty+' x '+money(p.price)+' = '+money((Number(p.price)||0)*qty));
+ });
+ out.push(line,'Subtotal: '+money(sale.subtotal||sale.total));
+ if(Number(sale.manualDiscount)>0)out.push('Descuento: -'+money(sale.manualDiscount));
+ out.push('TOTAL: '+money(sale.total),line);
+ out.push('MEDIO DE PAGO: '+(sale.method==='debito'?'TARJETA DEBITO':'EFECTIVO'));
+ if(sale.customer){
+  out.push('Puntos ganados: '+(Number(sale.customer.pointsEarned)||0));
+  out.push('Puntos canjeados: '+(Number(sale.customer.pointsRedeemed)||0));
+  out.push('Saldo puntos: '+(Number(sale.customer.pointsBalance)||0));
+ }else out.push('Puntos: No asociados');
+ out.push(line,'|||| ||| || |||| ||| ||||','Venta '+String(sale.no).padStart(4,'0'),line,'    GRACIAS POR SU COMPRA','       LIA SUPERMARKET','\n\n');
+ return out.join('\n');
+}
 function printCurrentReceipt(){
- const area=document.getElementById('printArea');
- if(!area||!area.innerHTML.trim()){alert('No hay una boleta preparada para imprimir.');return;}
- if(window.CajaNative&&typeof window.CajaNative.printReceipt==='function'){
-   window.CajaNative.printReceipt();
+ const sale=window.lastReceiptSale;
+ if(!sale){alert('No hay una boleta preparada para imprimir.');return;}
+ if(window.CajaNative&&typeof window.CajaNative.printRawBt==='function'){
+  window.CajaNative.printRawBt(buildRawBtReceiptText(sale));
  }else if(typeof window.print==='function'){
-   window.print();
- }else{
-   alert('La impresión no está disponible en este dispositivo.');
- }
+  window.print();
+ }else alert('La impresión no está disponible en este dispositivo.');
 }
 
 function closeModal(id){document.getElementById(id).classList.remove('show')}
