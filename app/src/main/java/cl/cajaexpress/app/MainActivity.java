@@ -15,6 +15,12 @@ import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import java.io.OutputStream;
+import android.os.Build;
+import android.content.ContentValues;
+import android.provider.MediaStore;
+import android.graphics.Canvas;
+import android.graphics.Bitmap;
 import android.webkit.WebViewClient;
 import android.webkit.JavascriptInterface;
 import com.journeyapps.barcodescanner.CaptureActivity;
@@ -73,6 +79,54 @@ public class MainActivity extends Activity {
                         .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
                         .build();
                     printManager.print("Boleta LIA SUPERMARKET", adapter, attributes);
+                });
+            }
+            @JavascriptInterface public void shareReceiptImage(String receiptHtml) {
+                runOnUiThread(() -> {
+                    WebView imageView = new WebView(MainActivity.this);
+                    imageView.setBackgroundColor(android.graphics.Color.WHITE);
+                    imageView.getSettings().setJavaScriptEnabled(false);
+                    imageView.setWebViewClient(new WebViewClient() {
+                        @Override public void onPageFinished(WebView view, String url) {
+                            view.postDelayed(() -> {
+                                try {
+                                    int width = 448;
+                                    int contentHeight = Math.max(view.getContentHeight(), 300);
+                                    float scale = width / (float) Math.max(view.getWidth(), 1);
+                                    int height = Math.min(12000, Math.max(500, (int)(contentHeight * scale)));
+                                    Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                                    Canvas canvas = new Canvas(bitmap);
+                                    canvas.drawColor(android.graphics.Color.WHITE);
+                                    view.draw(canvas);
+                                    ContentValues values = new ContentValues();
+                                    values.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "Boleta_LIA_" + System.currentTimeMillis() + ".png");
+                                    values.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                                    if (Build.VERSION.SDK_INT >= 29) values.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/LIA_SUPERMARKET");
+                                    Uri imageUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                                    if (imageUri == null) throw new Exception("No se pudo guardar la imagen");
+                                    try (OutputStream stream = getContentResolver().openOutputStream(imageUri)) {
+                                        if (stream == null) throw new Exception("No se pudo abrir el archivo");
+                                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+                                    }
+                                    bitmap.recycle();
+                                    Intent send = new Intent(Intent.ACTION_SEND);
+                                    send.setType("image/png");
+                                    send.putExtra(Intent.EXTRA_STREAM, imageUri);
+                                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                    startActivity(Intent.createChooser(send, "Enviar boleta a Funny Print"));
+                                    Toast.makeText(MainActivity.this, "Boleta guardada en Imágenes. Selecciona Funny Print.", Toast.LENGTH_LONG).show();
+                                } catch (Exception e) {
+                                    Toast.makeText(MainActivity.this, "No se pudo crear la imagen: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                } finally {
+                                    view.destroy();
+                                }
+                            }, 250);
+                        }
+                    });
+                    String html = "<html><head><meta name='viewport' content='width=device-width, initial-scale=1'><style>html,body{margin:0;padding:0;background:#fff;width:56mm} .receipt{width:56mm;box-sizing:border-box;padding:3mm 2.5mm;color:#000;background:#fff;font:10px/1.35 monospace;white-space:normal;overflow-wrap:anywhere;border:0} .receipt h1{text-align:center;font:bold 17px monospace;margin:0 0 2mm} .receipt-logo{display:block;width:34mm;max-height:30mm;object-fit:contain;margin:0 auto 2mm} .receipt-brand{text-align:center} .center{text-align:center}.rule{border-top:1px dashed #000;margin:2mm 0}table{width:100%;border-collapse:collapse;font:10px monospace;min-width:0}td,th{padding:1mm 0;border:0;text-align:left} .right{text-align:right}.total{font-weight:bold;font-size:14px}.fake-barcode{height:48px;width:100%;margin:10px auto 3px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 13px,#111 13px 14px,#fff 14px 18px)}.barcode-number{text-align:center;font:10px monospace;letter-spacing:2px}</style></head><body>" + receiptHtml + "</body></html>";
+                    imageView.measure(android.view.View.MeasureSpec.makeMeasureSpec(448, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(12000, android.view.View.MeasureSpec.AT_MOST));
+                    imageView.layout(0, 0, 448, imageView.getMeasuredHeight());
+                    imageView.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "UTF-8", null);
                 });
             }
             @JavascriptInterface public void printRawBt(String receiptText) {
