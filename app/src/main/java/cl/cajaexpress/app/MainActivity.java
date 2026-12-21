@@ -15,6 +15,7 @@ import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 import java.io.OutputStream;
 import android.os.Build;
 import android.content.ContentValues;
@@ -35,6 +36,7 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
     private static final int CAMERA_REQUEST = 41;
     private WebView webView;
+    private FrameLayout rootLayout;
     private PermissionRequest pendingPermission;
     private WebViewAssetLoader assetLoader;
 
@@ -47,8 +49,10 @@ public class MainActivity extends Activity {
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
             .build();
 
+        rootLayout = new FrameLayout(this);
         webView = new WebView(this);
-        setContentView(webView);
+        rootLayout.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(rootLayout);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setDatabaseEnabled(true);
@@ -89,6 +93,9 @@ public class MainActivity extends Activity {
                         return;
                     }
                     final WebView imageView = new WebView(MainActivity.this);
+                    FrameLayout.LayoutParams imageParams = new FrameLayout.LayoutParams(448, 12000);
+                    imageParams.leftMargin = -5000;
+                    rootLayout.addView(imageView, imageParams);
                     imageView.setBackgroundColor(android.graphics.Color.WHITE);
                     imageView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
                     imageView.getSettings().setJavaScriptEnabled(false);
@@ -144,6 +151,7 @@ public class MainActivity extends Activity {
                                     Toast.makeText(MainActivity.this, "Error al guardar boleta: " + e.getMessage(), Toast.LENGTH_LONG).show();
                                 } finally {
                                     if (bitmap != null) bitmap.recycle();
+                                    rootLayout.removeView(view);
                                     view.destroy();
                                 }
                             }, 700);
