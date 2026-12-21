@@ -83,8 +83,14 @@ public class MainActivity extends Activity {
             }
             @JavascriptInterface public void shareReceiptImage(String receiptHtml) {
                 runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, "LIA: preparando imagen de la boleta…", Toast.LENGTH_SHORT).show();
+                    if (receiptHtml == null || receiptHtml.trim().isEmpty()) {
+                        Toast.makeText(MainActivity.this, "La boleta está vacía. Vuelve a la venta e inténtalo otra vez.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     final WebView imageView = new WebView(MainActivity.this);
                     imageView.setBackgroundColor(android.graphics.Color.WHITE);
+                    imageView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null);
                     imageView.getSettings().setJavaScriptEnabled(false);
                     imageView.getSettings().setDomStorageEnabled(false);
                     imageView.setWebViewClient(new WebViewClient() {
@@ -93,12 +99,13 @@ public class MainActivity extends Activity {
                                 Bitmap bitmap = null;
                                 try {
                                     int width = 448;
-                                    int contentHeight = Math.max(view.getContentHeight(), 500);
+                                    int contentHeight = Math.max(view.getContentHeight(), 900);
                                     view.measure(
                                         android.view.View.MeasureSpec.makeMeasureSpec(width, android.view.View.MeasureSpec.EXACTLY),
                                         android.view.View.MeasureSpec.makeMeasureSpec(12000, android.view.View.MeasureSpec.AT_MOST)
                                     );
                                     int height = Math.min(12000, Math.max(contentHeight, view.getMeasuredHeight()));
+                                    if (height < 500) throw new Exception("La boleta no pudo dibujarse. Intenta nuevamente.");
                                     view.layout(0, 0, width, height);
                                     bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
                                     Canvas canvas = new Canvas(bitmap);
