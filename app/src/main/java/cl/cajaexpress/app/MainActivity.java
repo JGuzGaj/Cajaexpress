@@ -110,11 +110,11 @@ public class MainActivity extends Activity {
                                     int width = 384;
                                     float density = getResources().getDisplayMetrics().density;
                                     int contentHeight = Math.max(view.getContentHeight(), 650);
+                                    int height = Math.min(2600, contentHeight);
                                     view.measure(
                                         android.view.View.MeasureSpec.makeMeasureSpec(Math.round(width * density), android.view.View.MeasureSpec.EXACTLY),
                                         android.view.View.MeasureSpec.makeMeasureSpec(Math.round(height * density), android.view.View.MeasureSpec.EXACTLY)
                                     );
-                                    int height = Math.min(2600, contentHeight);
                                     if (height < 500) throw new Exception("La boleta no pudo dibujarse. Intenta nuevamente.");
                                     view.layout(0, 0, Math.round(width * density), Math.round(height * density));
                                     bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
