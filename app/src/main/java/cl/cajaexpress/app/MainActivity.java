@@ -109,12 +109,12 @@ public class MainActivity extends Activity {
                                 try {
                                     int width = 384;
                                     float density = getResources().getDisplayMetrics().density;
-                                    int contentHeight = Math.max(view.getContentHeight(), 900);
+                                    int contentHeight = Math.max(view.getContentHeight(), 650);
                                     view.measure(
                                         android.view.View.MeasureSpec.makeMeasureSpec(Math.round(width * density), android.view.View.MeasureSpec.EXACTLY),
-                                        android.view.View.MeasureSpec.makeMeasureSpec(Math.round(12000 * density), android.view.View.MeasureSpec.AT_MOST)
+                                        android.view.View.MeasureSpec.makeMeasureSpec(Math.round(height * density), android.view.View.MeasureSpec.EXACTLY)
                                     );
-                                    int height = Math.min(12000, Math.max(contentHeight, (int)(view.getMeasuredHeight() / density)));
+                                    int height = Math.min(2600, contentHeight);
                                     if (height < 500) throw new Exception("La boleta no pudo dibujarse. Intenta nuevamente.");
                                     view.layout(0, 0, Math.round(width * density), Math.round(height * density));
                                     bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
                             }, 700);
                         }
                     });
-                    String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'><style>html,body{margin:0;padding:0;background:#fff;width:384px;max-width:384px}body{width:384px;max-width:384px;overflow:hidden}.receipt{display:block;width:384px;max-width:384px;box-sizing:border-box;padding:12px 12px;color:#000;background:#fff;font:10px/1.35 monospace;white-space:normal;overflow-wrap:anywhere;border:0}.receipt h1{text-align:center;font:bold 17px monospace;margin:0 0 8px}.receipt-logo{display:block;width:190px;max-width:190px;max-height:150px;object-fit:contain;margin:0 auto 8px}.receipt-brand{text-align:center}.center{text-align:center}.rule{border-top:1px dashed #000;margin:8px 0}table{width:100%;border-collapse:collapse;font:10px monospace;min-width:0}td,th{padding:4px 0;border:0;text-align:left}.right{text-align:right}.total{font-weight:bold;font-size:14px}.fake-barcode{height:48px;width:100%;margin:10px auto 3px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 13px,#111 13px 14px,#fff 14px 18px)}.barcode-number{text-align:center;font:10px monospace;letter-spacing:2px}</style></head><body>" + receiptHtml + "</body></html>";
+                    String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'><style>html,body{margin:0;padding:0;background:#fff;width:384px;max-width:384px}body{width:384px;max-width:384px;overflow:hidden}.receipt{display:block;width:384px;max-width:384px;box-sizing:border-box;padding:8px 10px;color:#000;background:#fff;font:10px/1.35 monospace;white-space:normal;overflow-wrap:anywhere;border:0}.receipt h1{text-align:center;font:bold 17px monospace;margin:0 0 8px}.receipt-logo{display:block;width:190px;max-width:190px;max-height:90px;object-fit:contain;margin:0 auto 8px}.receipt-brand{text-align:center}.center{text-align:center}.rule{border-top:1px dashed #000;margin:5px 0}table{width:100%;border-collapse:collapse;font:10px monospace;min-width:0}td,th{padding:2px 0;border:0;text-align:left}.right{text-align:right}.total{font-weight:bold;font-size:14px}.fake-barcode{height:32px;width:100%;margin:10px auto 3px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 8px,#111 8px 11px,#fff 11px 13px,#111 13px 14px,#fff 14px 18px)}.barcode-number{text-align:center;font:10px monospace;letter-spacing:2px}</style></head><body>" + receiptHtml + "</body></html>";
                     imageView.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "UTF-8", null);
                 });
             }
